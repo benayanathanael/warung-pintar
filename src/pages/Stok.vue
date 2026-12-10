@@ -51,7 +51,7 @@ const meleset = ({ bt }) =>
     </p>
 
     <ul v-auto-animate class="grid gap-3 lg:grid-cols-2">
-      <li v-for="r in rows" :key="r.product.id" class="flex flex-col gap-2 rounded-box border border-base-300 p-3">
+      <li v-for="(r, i) in rows" :key="r.product.id" :data-tour="i === 0 ? 'saran' : null" class="flex flex-col gap-2 rounded-box border border-base-300 p-3">
         <div class="flex items-center gap-3">
           <ProductImage :product="r.product" class="size-12 shrink-0" />
           <div class="min-w-0 flex-1">

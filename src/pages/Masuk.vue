@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
+import AuroraBackground from '../components/AuroraBackground.vue'
 import { useAuth } from '../composables/useAuth.js'
 import { supabase } from '../lib/supabase.js'
 
@@ -18,7 +19,8 @@ async function demo() {
   loading.value = 'demo'
   try {
     await startDemo()
-    router.push('/')
+    await router.push('/')
+    if (!localStorage.getItem('wp-tour')) (await import('../lib/tour.js')).startTour(router)
   } catch (e) {
     console.error(e)
     toast.error('Demo gagal dibuka. Coba muat ulang halaman.')
@@ -47,6 +49,7 @@ async function kirim() {
 </script>
 
 <template>
+  <AuroraBackground>
   <main class="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-5 p-6">
     <header class="text-center">
       <img src="/emoji/toko.png" alt="" class="mx-auto size-24" />
@@ -84,4 +87,5 @@ async function kirim() {
       </form>
     </template>
   </main>
+  </AuroraBackground>
 </template>

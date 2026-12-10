@@ -48,6 +48,8 @@ async function ekspor(days) {
   }
 }
 
+const panduan = async () => (await import('../lib/tour.js')).startTour(router)
+
 async function keluar() {
   if (!user.value.demo) {
     const counts = await Promise.all(
@@ -99,6 +101,7 @@ function keluarSekarang() {
     <section class="rounded-box border border-base-300 p-4">
       <h2 class="font-bold">{{ user?.shopName }}</h2>
       <p class="mb-2 text-sm text-base-content/70">{{ user?.demo ? 'Mode demo' : 'Akun warung' }}</p>
+      <button class="btn mr-2" @click="panduan">Lihat panduan</button>
       <button class="btn" @click="keluar"><LogOut class="size-5" aria-hidden="true" /> Keluar</button>
     </section>
 

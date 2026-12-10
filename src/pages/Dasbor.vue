@@ -27,7 +27,7 @@ const view = computed(() => {
 <template>
   <h1 class="mb-3 text-2xl font-extrabold">Dasbor</h1>
   <div v-if="view" class="grid gap-3 lg:grid-cols-2">
-    <section class="rounded-box border border-base-300 p-4">
+    <section data-tour="omzet" class="rounded-box border border-base-300 p-4">
       <h2 class="font-semibold">Omzet hari ini</h2>
       <p class="text-3xl font-extrabold text-primary">{{ rupiah(view.today.revenue) }}</p>
       <p class="text-sm">
@@ -38,7 +38,7 @@ const view = computed(() => {
       </p>
     </section>
 
-    <section class="rounded-box border border-base-300 p-4">
+    <section data-tour="terbuang" class="rounded-box border border-base-300 p-4">
       <h2 class="font-semibold">Terbuang 30 hari</h2>
       <p class="text-3xl font-extrabold">{{ view.waste.qty }} barang</p>
       <p class="text-sm">±{{ rupiah(view.waste.value) }} (harga jual)</p>

@@ -48,7 +48,7 @@ async function selesai() {
       <p v-if="!rows.length" class="py-10 text-center text-base-content/70">
         Belum ada barang. <RouterLink to="/pengaturan" class="link link-primary">Tambah di menu Atur</RouterLink>.
       </p>
-      <ul class="grid grid-cols-3 gap-2 sm:grid-cols-4 xl:grid-cols-5">
+      <ul data-tour="produk" class="grid grid-cols-3 gap-2 sm:grid-cols-4 xl:grid-cols-5">
         <li v-for="r in shown" :key="r.product.id">
           <button
             class="relative flex h-full w-full flex-col items-center gap-1 rounded-box border border-base-300 p-2 text-center active:scale-95"
