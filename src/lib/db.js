@@ -1,0 +1,93 @@
+/** Database di HP (IndexedDB). Satu database per akun, plus satu untuk demo. */
+import Dexie from 'dexie'
+
+export let db = null
+
+const listeners = new Set()
+export function onWrite(callback) {
+  listeners.add(callback)
+  return () => listeners.delete(callback)
+}
+const wrote = () => listeners.forEach((callback) => callback())
+
+export function openShop(name) {
+  if (db?.name === name && db.isOpen()) return db
+  db?.close()
+  db = new Dexie(name)
+  db.version(1).stores({
+    products: 'id, synced',
+    sales: 'id, created_at, synced',
+    stock_moves: 'id, product_id, synced',
+    meta: 'key',
+  })
+  db.open().catch((e) => console.error('Gagal membuka data di HP', e))
+  return db
+}
+
+const stamp = () => {
+  const at = new Date().toISOString()
+  return { updated_at: at, deleted: false, synced: 0 }
+}
+const newRow = () => {
+  const s = stamp()
+  return { id: crypto.randomUUID(), created_at: s.updated_at, ...s }
+}
+
+function need(ok, message) {
+  if (!ok) throw new Error(message)
+}
+const isPrice = (n) => Number.isInteger(n) && n >= 0
+
+export async function addSale(items) {
+  need(items.length > 0, 'Keranjang masih kosong')
+  const clean = items.map(({ product_id, name, price, qty }) => ({ product_id, name, price, qty }))
+  need(clean.every((i) => Number.isInteger(i.qty) && i.qty > 0 && isPrice(i.price)), 'Jumlah barang tidak valid')
+  const sale = { ...newRow(), items: clean, total: clean.reduce((s, i) => s + i.price * i.qty, 0) }
+  await db.sales.add(sale)
+  wrote()
+  return sale
+}
+
+const ARAH = { awal: 1, masuk: 1, buang: -1, koreksi: 0 }
+
+export async function addMove(productId, qty, reason) {
+  need(reason in ARAH, 'Alasan tidak dikenal')
+  need(Number.isInteger(qty) && qty !== 0 && qty * ARAH[reason] >= 0, 'Jumlah tidak valid')
+  await db.stock_moves.add({ ...newRow(), product_id: productId, qty, reason })
+  wrote()
+}
+
+export async function saveProduct(data, initialStock = 0) {
+  const name = String(data.name ?? '').trim()
+  need(name, 'Nama barang wajib diisi')
+  need(isPrice(data.price), 'Harga harus angka bulat, minimal 0')
+  need(Number.isInteger(initialStock) && initialStock >= 0, 'Stok awal tidak valid')
+  const perishable = !!data.perishable
+  if (perishable && data.shelf_life_days != null) {
+    need(Number.isInteger(data.shelf_life_days) && data.shelf_life_days >= 1, 'Umur simpan minimal 1 hari')
+  }
+  const product = {
+    id: data.id ?? crypto.randomUUID(),
+    name,
+    price: data.price,
+    unit: String(data.unit ?? '').trim() || 'pcs',
+    perishable,
+    shelf_life_days: perishable ? (data.shelf_life_days ?? null) : null,
+    photo: data.photo ?? null,
+    emoji: data.emoji ?? null,
+    ...stamp(),
+  }
+  await db.transaction('rw', db.products, db.stock_moves, async () => {
+    await db.products.put(product)
+    if (!data.id && initialStock > 0) {
+      await db.stock_moves.add({ ...newRow(), product_id: product.id, qty: initialStock, reason: 'awal' })
+    }
+  })
+  wrote()
+  return product.id
+}
+
+export async function deleteProduct(id) {
+  await db.products.update(id, { ...stamp(), deleted: true })
+  wrote()
+}
