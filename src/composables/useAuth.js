@@ -8,6 +8,7 @@ import { useCart } from './useCart.js'
 
 const KEY = 'wp-user'
 const user = ref(JSON.parse(localStorage.getItem(KEY) ?? 'null'))
+const needLogin = ref(false) // sesi akun habis: data tidak terkirim sampai masuk lagi
 let stopSync = null
 
 async function seedDemo(force = false) {
@@ -28,8 +29,9 @@ async function seedDemo(force = false) {
 function openFor(next) {
   stopSync?.()
   stopSync = null
+  needLogin.value = false
   openShop(`warung-${next.id}`)
-  if (!next.demo && supabase) stopSync = startSync(db, supabase, onWrite)
+  if (!next.demo && supabase) stopSync = startSync(db, supabase, onWrite, (r) => (needLogin.value = r.reason === 'session'))
 }
 
 function enter(next) {
@@ -93,4 +95,4 @@ if (user.value) {
   if (user.value.demo) seedDemo().catch(console.error)
 }
 
-export const useAuth = () => ({ user, startDemo, resetDemo, signIn, signUp, logout })
+export const useAuth = () => ({ user, needLogin, startDemo, resetDemo, signIn, signUp, logout })

@@ -66,10 +66,12 @@ export async function pull(db, client) {
 
 export async function syncOnce(db, client) {
   try {
-    const { data } = await client.auth.getSession()
+    const { data, error } = await client.auth.getSession()
+    // gagal karena sinyal: coba lagi nanti
+    if (error) return { ok: false }
     const userId = data.session?.user.id
     // jangan pernah mengirim data warung A memakai akun B
-    if (!userId || db.name !== `warung-${userId}`) return { ok: false }
+    if (!userId || db.name !== `warung-${userId}`) return { ok: false, reason: 'session' }
     for (const table of TABLES) await push(db, client, table, userId)
     await pull(db, client)
     return { ok: true }
@@ -80,7 +82,7 @@ export async function syncOnce(db, client) {
 }
 
 /** Jalankan sinkron saat mulai, saat online lagi, setelah ada perubahan, dan tiap 30 detik. */
-export function startSync(db, client, onWrite) {
+export function startSync(db, client, onWrite, onResult) {
   let running = false
   let again = false
   let stopped = false
@@ -93,7 +95,8 @@ export function startSync(db, client, onWrite) {
       return
     }
     running = true
-    await syncOnce(db, client)
+    const result = await syncOnce(db, client)
+    if (!stopped) onResult?.(result)
     running = false
     if (again) {
       again = false

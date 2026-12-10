@@ -50,7 +50,7 @@ Metodenya **exponential smoothing dengan pola mingguan**, model deret waktu klas
 2. **Faktor hari:** rata-rata penjualan hari itu dibagi rata-rata semua hari. Contoh: Sabtu 1,4 artinya 40% lebih ramai.
 3. **Level:** rata-rata laku per hari yang lebih memberatkan hari-hari terbaru (α = 0,3).
 4. **Kebutuhan:** level × faktor, dijumlahkan untuk 3 hari ke depan. Barang mudah basi dibatasi umur simpannya.
-5. **Cadangan:** sebesar rata-rata melesetnya tebakan. Barang mudah basi tidak diberi cadangan.
+5. **Cadangan:** akar rata-rata kuadrat selisih tebakan (RMSE) × √jumlah hari. Barang mudah basi tidak diberi cadangan.
 6. **Saran beli:** kebutuhan + cadangan − stok.
 
 **Akurasi** diuji dengan *backtest*: tiap hari dalam 7 hari terakhir ditebak hanya dari data sebelumnya, lalu dibandingkan dengan penjualan asli. Angka yang tampil adalah 1 − (total meleset ÷ total terjual).

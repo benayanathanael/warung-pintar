@@ -58,7 +58,7 @@ test('push gagal: tetap synced=0', async () => {
 test.each([null, 'orang-lain'])('sesi %s tidak cocok: tidak ada yang dikirim', async (userId) => {
   await addSale([{ product_id: 'p', name: 'Roti', price: 5000, qty: 1 }])
   const client = fakeClient({ userId })
-  expect(await syncOnce(db, client)).toEqual({ ok: false })
+  expect(await syncOnce(db, client)).toEqual({ ok: false, reason: 'session' })
   expect(client.sent).toEqual([])
 })
 
@@ -86,4 +86,9 @@ test('pull tidak menimpa produk lokal kotor yang lebih baru, tapi memasukkan yan
     updated_at: '2020-01-01T00:00:00.000Z',
     synced: 1,
   })
+})
+
+test('sinyal putus saat cek sesi bukan berarti harus masuk lagi', async () => {
+  const client = { auth: { getSession: async () => ({ data: { session: null }, error: { message: 'fetch failed' } }) } }
+  expect(await syncOnce(db, client)).toEqual({ ok: false })
 })

@@ -44,7 +44,7 @@ export function forecast({ series, stock, perishable, shelfLifeDays, today, hori
   const busy = days.reduce((best, day) => (factors[day] > factors[best] ? day : best), days[0])
   let label = 'hijau'
   if (perishable) label = 'merah'
-  else if ((stock <= 0 && level > 0) || (daysLeft !== null && daysLeft <= horizon)) label = 'kuning'
+  else if (stock <= 0 || (daysLeft !== null && daysLeft <= horizon)) label = 'kuning'
 
   return {
     level,
@@ -54,6 +54,7 @@ export function forecast({ series, stock, perishable, shelfLifeDays, today, hori
     daysLeft,
     horizonDays,
     daysOfData: series.length,
+    outOfStock: stock <= 0,
     busyDay: factors[busy] >= 1.2 ? busy : null,
     label,
   }
@@ -69,6 +70,7 @@ export function adviceText(f) {
         ? `Beli maks ${f.buy}, biasanya habis ±${Math.round(f.need)} dalam ${f.horizonDays} hari`
         : `Disarankan beli ${f.buy} untuk ${f.horizonDays} hari ke depan`
   }
+  else if (f.outOfStock) title = 'Stok habis — belum ada data untuk saran'
   let reason
   if (f.daysOfData === 0) reason = 'Belum ada data penjualan'
   else if (f.daysOfData < 7) reason = `Perkiraan kasar — data baru ${f.daysOfData} hari`

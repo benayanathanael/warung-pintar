@@ -7,7 +7,7 @@ import { useLive } from '../composables/useLive.js'
 import { db } from '../lib/db.js'
 
 const online = useOnline()
-const { user } = useAuth()
+const { user, needLogin } = useAuth()
 const count = (table) => db.table(table).where('synced').equals(0).count()
 const pending = useLive(async () => ({ sales: await count('sales'), other: (await count('products')) + (await count('stock_moves')) }), {
   sales: 0,
@@ -17,6 +17,7 @@ const pending = useLive(async () => ({ sales: await count('sales'), other: (awai
 const status = computed(() => {
   if (!online.value) return { icon: CloudOff, text: 'Offline — data tersimpan di HP ini' }
   if (user.value?.demo) return null
+  if (needLogin.value) return { icon: CloudUpload, text: 'Data belum terkirim.', login: true }
   if (pending.value.sales) return { icon: CloudUpload, text: `${pending.value.sales} transaksi belum terkirim` }
   if (pending.value.other) return { icon: CloudUpload, text: 'Perubahan belum terkirim' }
   return null
@@ -26,5 +27,6 @@ const status = computed(() => {
 <template>
   <p v-if="status" role="status" class="flex items-center justify-center gap-2 bg-warning px-4 py-1 text-sm font-semibold text-warning-content">
     <component :is="status.icon" class="size-4" aria-hidden="true" /> {{ status.text }}
+    <RouterLink v-if="status.login" to="/masuk" class="underline">Masuk lagi</RouterLink>
   </p>
 </template>

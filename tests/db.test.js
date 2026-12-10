@@ -1,5 +1,5 @@
 import 'fake-indexeddb/auto'
-import { test, expect, beforeEach } from 'vitest'
+import { test, expect, beforeEach, vi } from 'vitest'
 import { openShop, db, addSale, addMove, saveProduct, deleteProduct } from '../src/lib/db.js'
 import { useCart } from '../src/composables/useCart.js'
 
@@ -71,4 +71,20 @@ test('saveProduct dengan stok awal membuat move awal; ubah harga tidak menambah'
   expect(await db.products.get(id)).toMatchObject({ price: 6000, deleted: false, synced: 0 })
   await deleteProduct(id)
   expect(await db.products.get(id)).toMatchObject({ deleted: true, synced: 0 })
+})
+
+test('angka yang ditolak server juga ditolak di HP', async () => {
+  await expect(addMove('p', 3_000_000_000, 'masuk')).rejects.toThrow()
+  await expect(addSale([{ product_id: 'p', name: 'Roti', price: 5000, qty: 1_000_001 }])).rejects.toThrow()
+  await expect(saveProduct({ name: 'Roti', price: 1_000_000_001 })).rejects.toThrow()
+  await expect(saveProduct({ name: 'x'.repeat(81), price: 1 })).rejects.toThrow()
+  await expect(saveProduct({ name: 'Roti', price: 1 }, 1_000_001)).rejects.toThrow()
+})
+
+test('meminta penyimpanan permanen supaya data tidak dibuang HP', () => {
+  const persist = vi.fn().mockResolvedValue(true)
+  vi.stubGlobal('navigator', { storage: { persist } })
+  openShop('warung-persist')
+  vi.unstubAllGlobals()
+  expect(persist).toHaveBeenCalled()
 })

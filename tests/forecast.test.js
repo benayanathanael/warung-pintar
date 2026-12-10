@@ -42,3 +42,9 @@ test('tanpa data', () => {
 test('stok negatif tidak membuat daysLeft negatif', () => {
   expect(run(flat(6, 28), -2).daysLeft).toBe(0)
 })
+
+test('stok 0 tanpa riwayat penjualan tidak boleh disebut aman', () => {
+  const f = run([], 0)
+  expect(f.label).toBe('kuning')
+  expect(adviceText(f).title).toBe('Stok habis — belum ada data untuk saran')
+})
