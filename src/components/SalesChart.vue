@@ -1,0 +1,39 @@
+<script setup>
+import { computed } from 'vue'
+import { Line } from 'vue-chartjs'
+import { CategoryScale, Chart, Filler, LinearScale, LineElement, PointElement, Tooltip } from 'chart.js'
+import { rupiah } from '../lib/format.js'
+
+Chart.register(CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip)
+
+const props = defineProps({ series: { type: Array, required: true } })
+
+const data = computed(() => ({
+  labels: props.series.map((d) => d.date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })),
+  datasets: [
+    {
+      label: 'Omzet',
+      data: props.series.map((d) => d.total),
+      borderColor: '#c2410c',
+      backgroundColor: 'rgb(194 65 12 / 0.12)',
+      fill: true,
+      tension: 0.3,
+    },
+  ],
+}))
+
+const ringkas = new Intl.NumberFormat('id-ID', { notation: 'compact' })
+const options = {
+  responsive: true,
+  maintainAspectRatio: false,
+  animation: false,
+  plugins: { tooltip: { callbacks: { label: (c) => rupiah(c.parsed.y) } } },
+  scales: { y: { beginAtZero: true, ticks: { callback: (v) => ringkas.format(v) } } },
+}
+</script>
+
+<template>
+  <div class="h-64">
+    <Line :data="data" :options="options" aria-label="Grafik omzet 14 hari terakhir" />
+  </div>
+</template>

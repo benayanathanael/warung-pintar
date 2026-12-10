@@ -2,7 +2,6 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { useAuth } from './composables/useAuth.js'
 import Kasir from './pages/Kasir.vue'
 import Stok from './pages/Stok.vue'
-import Dasbor from './pages/Dasbor.vue'
 import Pengaturan from './pages/Pengaturan.vue'
 
 const router = createRouter({
@@ -11,7 +10,7 @@ const router = createRouter({
     { path: '/masuk', component: () => import('./pages/Masuk.vue'), meta: { public: true } },
     { path: '/', component: Kasir },
     { path: '/stok', component: Stok },
-    { path: '/dasbor', component: Dasbor },
+    { path: '/dasbor', component: () => import('./pages/Dasbor.vue') },
     { path: '/pengaturan', component: Pengaturan },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
