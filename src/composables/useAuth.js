@@ -1,11 +1,14 @@
 import { ref } from 'vue'
-import { db, openShop } from '../lib/db.js'
+import { db, onWrite, openShop } from '../lib/db.js'
 import { buildDemo } from '../lib/demo.js'
 import { dayKey } from '../lib/date.js'
+import { supabase } from '../lib/supabase.js'
+import { startSync } from '../lib/sync.js'
 import { useCart } from './useCart.js'
 
 const KEY = 'wp-user'
 const user = ref(JSON.parse(localStorage.getItem(KEY) ?? 'null'))
+let stopSync = null
 
 async function seedDemo(force = false) {
   const today = new Date()
@@ -21,9 +24,17 @@ async function seedDemo(force = false) {
   })
 }
 
+/** Buka data milik toko ini; akun sungguhan juga mulai mengirim ke cloud. */
+function openFor(next) {
+  stopSync?.()
+  stopSync = null
+  openShop(`warung-${next.id}`)
+  if (!next.demo && supabase) stopSync = startSync(db, supabase, onWrite)
+}
+
 function enter(next) {
   useCart().clear()
-  openShop(`warung-${next.id}`)
+  openFor(next)
   localStorage.setItem(KEY, JSON.stringify(next))
   user.value = next
 }
@@ -38,7 +49,39 @@ const resetDemo = async () => {
   await seedDemo(true)
 }
 
+function pesan(error) {
+  if (error.name === 'AuthRetryableFetchError') return 'Tidak ada internet. Coba lagi saat sinyal ada.'
+  const teks = {
+    invalid_credentials: 'Email atau kata sandi salah.',
+    email_not_confirmed: 'Email belum dikonfirmasi. Cek kotak masuk.',
+    user_already_exists: 'Email sudah terdaftar. Silakan masuk.',
+    weak_password: 'Kata sandi minimal 6 karakter.',
+  }
+  return teks[error.code] ?? 'Gagal. Coba lagi sebentar.'
+}
+
+const toShop = (account) => ({ id: account.id, shopName: account.user_metadata?.shop_name || 'Warung', demo: false })
+
+async function signIn(email, password) {
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password })
+  if (error) throw new Error(pesan(error))
+  enter(toShop(data.user))
+}
+
+/** false = akun dibuat tapi email harus dikonfirmasi dulu. */
+async function signUp(shopName, email, password) {
+  const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { shop_name: shopName } } })
+  if (error) throw new Error(pesan(error))
+  if (!data.session) return false
+  enter(toShop(data.user))
+  return true
+}
+
 function logout() {
+  stopSync?.()
+  stopSync = null
+  // tidak ditunggu: keluar harus bisa walau tanpa sinyal. Data di HP tidak dihapus.
+  if (!user.value?.demo) supabase?.auth.signOut({ scope: 'local' }).catch(console.warn)
   localStorage.removeItem(KEY)
   user.value = null
   useCart().clear()
@@ -46,8 +89,8 @@ function logout() {
 
 // Buka lagi toko terakhir tanpa menunggu jaringan.
 if (user.value) {
-  openShop(`warung-${user.value.id}`)
+  openFor(user.value)
   if (user.value.demo) seedDemo().catch(console.error)
 }
 
-export const useAuth = () => ({ user, enter, startDemo, resetDemo, logout })
+export const useAuth = () => ({ user, startDemo, resetDemo, signIn, signUp, logout })

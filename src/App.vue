@@ -2,6 +2,7 @@
 import { useRoute } from 'vue-router'
 import { Toaster, toast } from 'vue-sonner'
 import AppNav from './components/AppNav.vue'
+import SyncStatus from './components/SyncStatus.vue'
 import { useAuth } from './composables/useAuth.js'
 
 const route = useRoute()
@@ -18,6 +19,7 @@ async function reset() {
   <RouterView v-if="route.meta.public" />
   <div v-else class="min-h-dvh pb-20 lg:pb-0 lg:pl-56">
     <AppNav />
+    <SyncStatus :key="user?.id" />
     <div v-if="user?.demo" class="flex flex-wrap items-center justify-center gap-x-3 bg-base-200 px-4 py-1 text-sm">
       <span>Mode Demo — data hanya di browser ini</span>
       <button class="btn btn-link px-1" @click="reset">Reset demo</button>

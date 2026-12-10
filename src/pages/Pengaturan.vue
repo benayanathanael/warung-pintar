@@ -20,6 +20,8 @@ const products = computed(() => all.value.filter((p) => !p.deleted).sort((a, b) 
 const form = ref(null)
 const confirm = ref(null)
 const target = ref(null)
+const keluarDialog = ref(null)
+const belumTerkirim = ref(0)
 
 function tanyaHapus(product) {
   target.value = product
@@ -47,7 +49,18 @@ async function ekspor(days) {
 }
 
 async function keluar() {
-  await logout()
+  if (!user.value.demo) {
+    const counts = await Promise.all(
+      ['products', 'sales', 'stock_moves'].map((t) => db.table(t).where('synced').equals(0).count()),
+    )
+    belumTerkirim.value = counts.reduce((a, b) => a + b, 0)
+    if (belumTerkirim.value) return keluarDialog.value.showModal()
+  }
+  keluarSekarang()
+}
+
+function keluarSekarang() {
+  logout()
   router.push('/masuk')
 }
 </script>
@@ -90,6 +103,16 @@ async function keluar() {
     </section>
 
     <ProductForm ref="form" />
+    <dialog ref="keluarDialog" class="modal modal-bottom sm:modal-middle" aria-labelledby="keluar-judul">
+      <div class="modal-box">
+        <h2 id="keluar-judul" class="text-xl font-extrabold">Keluar sekarang?</h2>
+        <p class="py-2">{{ belumTerkirim }} data belum terkirim. Data tetap tersimpan di HP ini dan dikirim saat Anda masuk lagi.</p>
+        <div class="flex gap-2">
+          <button class="btn btn-primary flex-1" @click="keluarSekarang">Keluar</button>
+          <button class="btn flex-1" @click="keluarDialog.close()">Batal</button>
+        </div>
+      </div>
+    </dialog>
     <dialog ref="confirm" class="modal modal-bottom sm:modal-middle" aria-labelledby="hapus-judul">
       <div class="modal-box">
         <h2 id="hapus-judul" class="text-xl font-extrabold">Hapus {{ target?.name }}?</h2>
