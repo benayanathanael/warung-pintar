@@ -57,6 +57,15 @@ Metodenya **exponential smoothing dengan pola mingguan**, model deret waktu klas
 
 Keterbatasan yang perlu jujur disampaikan: model belum mengenal hari libur atau promo, dan data kurang dari 14 hari belum punya pola mingguan.
 
+## Desain dan animasi
+
+Konsep tampilan: **renteng**, untaian sachet yang tergantung di depan warung. Alasan, palet, dan aturan gerak ada di [`DESIGN.md`](DESIGN.md).
+
+- Halaman depan (`/masuk`): renteng berayun mengikuti pointer, sachet bisa disobek; bagian "Cara kerja" menyobek sachet saat di-scroll lalu memunculkan saran.
+- Aplikasi: foto barang terbang ke keranjang, total bergulir, meter renteng di Stok, angka Dasbor naik dari nol.
+- GSAP (ScrollTrigger, SplitText) dan Lenis. Semua gerak mati bila HP memakai pengaturan "kurangi gerakan".
+- Sebagian kode gerak diadaptasi dari karya Julio (juliobsz), MIT: [src/motion/LICENSE](src/motion/LICENSE).
+
 ## Offline dan keamanan
 
 - Semua data ditulis ke HP dulu, jadi kasir tidak pernah menunggu jaringan.

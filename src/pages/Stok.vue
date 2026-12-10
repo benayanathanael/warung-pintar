@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { PackagePlus, Pencil, ShoppingCart, Target } from '@lucide/vue'
 import ProductImage from '../components/ProductImage.vue'
+import RentengMeter from '../components/RentengMeter.vue'
 import ShoppingSheet from '../components/ShoppingSheet.vue'
 import StockDialog from '../components/StockDialog.vue'
 import { useAuth } from '../composables/useAuth.js'
@@ -79,7 +80,10 @@ const meleset = ({ bt }) =>
           <p class="text-lg leading-snug font-extrabold">{{ r.advice.title }}</p>
           <p class="text-sm text-base-content/70">{{ r.advice.reason }}</p>
         </div>
-        <p class="text-sm text-base-content/70">{{ [habis(r), meleset(r)].filter(Boolean).join(' · ') }}</p>
+        <div class="flex items-center gap-3">
+          <RentengMeter v-if="r.f.daysLeft !== null" :days="r.f.daysLeft" :label="r.f.label" />
+          <p class="text-sm text-base-content/70">{{ [habis(r), meleset(r)].filter(Boolean).join(' · ') }}</p>
+        </div>
         <div class="mt-auto flex gap-2">
           <button class="btn flex-1" @click="dialog.open(r, 'masuk')">
             <PackagePlus class="size-5" aria-hidden="true" /> Barang masuk

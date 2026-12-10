@@ -7,6 +7,7 @@ import SalesChart from '../components/SalesChart.vue'
 import { useLive } from '../composables/useLive.js'
 import { db } from '../lib/db.js'
 import { rupiah } from '../lib/format.js'
+import { useRolling } from '../motion/rolling.js'
 import { revenueSeries, todaySummary, topProducts, wasteSummary } from '../lib/stats.js'
 
 const data = useLive(() => Promise.all([db.sales.toArray(), db.stock_moves.toArray(), db.products.toArray()]), null)
@@ -25,6 +26,10 @@ const view = computed(() => {
     waste: wasteSummary(moves, products, now.value),
   }
 })
+// angka naik dari nol saat dasbor dibuka
+const omzet = useRolling(computed(() => view.value?.today.revenue ?? 0), 0)
+const transaksi = useRolling(computed(() => view.value?.today.count ?? 0), 0)
+const terbuang = useRolling(computed(() => view.value?.waste.qty ?? 0), 0)
 </script>
 
 <template>
@@ -35,7 +40,7 @@ const view = computed(() => {
       </span>
       <div>
         <h2 class="text-sm font-semibold text-base-content/70">Omzet hari ini</h2>
-        <p class="text-3xl font-extrabold">{{ rupiah(view.today.revenue) }}</p>
+        <p class="tabular text-3xl font-extrabold">{{ rupiah(omzet) }}</p>
         <p v-if="view.today.changePct !== null" class="text-sm font-semibold" :class="view.today.changePct >= 0 ? 'text-success' : 'text-error'">
           {{ view.today.changePct >= 0 ? 'naik' : 'turun' }} {{ Math.abs(view.today.changePct) }}% dari kemarin
         </p>
@@ -48,7 +53,7 @@ const view = computed(() => {
       </span>
       <div>
         <h2 class="text-sm font-semibold text-base-content/70">Transaksi hari ini</h2>
-        <p class="text-3xl font-extrabold">{{ view.today.count }}</p>
+        <p class="tabular text-3xl font-extrabold">{{ transaksi }}</p>
       </div>
     </section>
 
@@ -58,7 +63,7 @@ const view = computed(() => {
       </span>
       <div>
         <h2 class="text-sm font-semibold text-base-content/70">Terbuang 30 hari</h2>
-        <p class="text-3xl font-extrabold">{{ view.waste.qty }} barang</p>
+        <p class="tabular text-3xl font-extrabold">{{ terbuang }} barang</p>
         <p class="text-sm">±{{ rupiah(view.waste.value) }} (harga jual)</p>
       </div>
     </section>

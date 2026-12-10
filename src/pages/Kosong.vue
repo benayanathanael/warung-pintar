@@ -1,0 +1,33 @@
+<script setup>
+import { onBeforeUnmount, onMounted, ref } from 'vue'
+import Renteng from '../components/Renteng.vue'
+import { useAuth } from '../composables/useAuth.js'
+import { initFill } from '../motion/index.js'
+
+const { user } = useAuth()
+const KOPI = { key: 'kopi', name: 'Kopi sachet', short: 'Kopi', foil: '#3b2416', ink: '#fff', price: 'Rp2.000' }
+const root = ref(null)
+let off = () => {}
+onMounted(() => (off = initFill(root.value)))
+onBeforeUnmount(() => off())
+</script>
+
+<template>
+  <main ref="root" class="relative grid min-h-svh place-items-center overflow-clip bg-[var(--c-field)] px-[var(--gutter)] text-white">
+    <span class="absolute inset-x-0 top-[22svh] h-[3px] bg-[#3b2416]/70" aria-hidden="true" />
+    <div class="absolute top-[22svh] left-1/2 -ml-[2.25rem]" aria-hidden="true">
+      <Renteng :item="KOPI" :count="0" />
+    </div>
+    <div class="flex flex-col items-center gap-6 pt-[10svh] text-center">
+      <h1 class="display text-[length:var(--t-xl)]">Rentengnya kosong.</h1>
+      <p class="max-w-md text-lg text-white">Halaman ini tidak ada. Mungkin alamatnya salah ketik.</p>
+      <RouterLink
+        :to="user ? '/' : '/masuk'"
+        data-fill
+        class="rounded-full bg-white px-7 py-3 text-lg font-extrabold text-[var(--c-field)] [--fill:var(--c-ink)]"
+      >
+        <span class="fill" aria-hidden="true" />{{ user ? 'Kembali ke kasir' : 'Ke halaman depan' }}
+      </RouterLink>
+    </div>
+  </main>
+</template>

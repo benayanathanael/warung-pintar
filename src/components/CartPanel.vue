@@ -3,16 +3,18 @@ import { Minus, Plus, ShoppingCart } from '@lucide/vue'
 import ProductImage from './ProductImage.vue'
 import { useCart } from '../composables/useCart.js'
 import { rupiah } from '../lib/format.js'
+import { useRolling } from '../motion/rolling.js'
 
 defineProps({ products: { type: Map, required: true } })
 defineEmits(['checkout'])
 const { items, total, count, busy, add, dec } = useCart()
+const totalBergulir = useRolling(total)
 </script>
 
 <template>
   <div class="flex flex-col gap-3">
     <h2 class="flex items-center justify-between text-xl font-extrabold">
-      Keranjang <span class="badge badge-neutral">{{ count }}</span>
+      Keranjang <span data-cart-target class="badge badge-neutral">{{ count }}</span>
     </h2>
     <div v-if="!items.length" class="flex flex-1 flex-col items-center justify-center gap-2 py-6 text-center text-base-content/60">
       <ShoppingCart class="size-12 opacity-40" aria-hidden="true" />
@@ -36,7 +38,7 @@ const { items, total, count, busy, add, dec } = useCart()
     </ul>
     <div class="flex items-center justify-between border-t border-dashed border-base-300 pt-3">
       <span class="font-semibold">Total</span>
-      <span class="text-2xl font-extrabold">{{ rupiah(total) }}</span>
+      <span class="tabular text-2xl font-extrabold">{{ rupiah(totalBergulir) }}</span>
     </div>
     <button class="btn btn-primary btn-lg w-full" :disabled="!items.length || busy" @click="$emit('checkout')">Selesai</button>
   </div>
