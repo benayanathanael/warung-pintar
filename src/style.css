@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+@plugin "daisyui" {
+  themes: false;
+}
+
+@plugin "daisyui/theme" {
+  name: "warung";
+  default: true;
+  color-scheme: light;
+  --color-base-100: #ffffff;
+  --color-base-200: #f7f5f3;
+  --color-base-300: #e7e2de;
+  --color-base-content: #1f1a17;
+  --color-primary: #c2410c;
+  --color-primary-content: #ffffff;
+  --color-secondary: #7c2d12;
+  --color-secondary-content: #ffffff;
+  --color-accent: #b45309;
+  --color-accent-content: #ffffff;
+  --color-neutral: #292524;
+  --color-neutral-content: #ffffff;
+  --color-info: #1d4ed8;
+  --color-info-content: #ffffff;
+  --color-success: #15803d;
+  --color-success-content: #ffffff;
+  --color-warning: #facc15;
+  --color-warning-content: #422006;
+  --color-error: #b91c1c;
+  --color-error-content: #ffffff;
+  --radius-box: 1rem;
+  --radius-field: 0.75rem;
+  --size-field: 0.27rem; /* tombol & input minimal 48px */
+}
+
+@theme {
+  --font-sans: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+}
+
+html {
+  font-size: 18px;
+}
