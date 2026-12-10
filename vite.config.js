@@ -10,7 +10,7 @@ export default defineConfig({
     // Service worker menyimpan seluruh aplikasi di HP supaya bisa dibuka tanpa internet.
     VitePWA({
       registerType: 'autoUpdate',
-      workbox: { globPatterns: ['**/*.{js,css,html,png,svg,woff2}'] },
+      workbox: { globPatterns: ['**/*.{js,css,html,png,jpg,svg,woff2}'] },
       manifest: {
         name: 'Warung Pintar',
         short_name: 'Warung Pintar',

@@ -5,7 +5,7 @@ import ProductImage from './ProductImage.vue'
 import { saveProduct } from '../lib/db.js'
 import { compressPhoto } from '../lib/photo.js'
 
-const GAMBAR = ['mie', 'roti-tawar', 'roti-manis', 'gorengan', 'telur', 'gula', 'kopi', 'teh', 'air', 'minyak', 'beras', 'susu', 'toko']
+const GAMBAR = ['mie', 'roti-tawar', 'roti-manis', 'gorengan', 'telur', 'gula', 'kopi', 'teh', 'air', 'minyak', 'beras', 'susu']
 
 const dialog = ref(null)
 const form = reactive({})
@@ -44,7 +44,7 @@ async function simpan() {
   if (saving.value) return
   saving.value = true
   try {
-    // input kosong tetap '' supaya ditolak, bukan diam-diam jadi 0
+    // stok awal boleh dikosongkan (= 0)
     await saveProduct({ ...form }, isNew.value ? (form.stock === '' ? 0 : form.stock) : 0)
     dialog.value.close()
     toast.success('Barang disimpan')
@@ -87,17 +87,17 @@ async function simpan() {
               v-for="g in GAMBAR"
               :key="g"
               type="button"
-              class="btn btn-square btn-ghost"
-              :class="{ 'btn-active border-primary': !form.photo && form.emoji === g }"
+              class="size-14 cursor-pointer overflow-hidden rounded-field border-3"
+              :class="!form.photo && form.emoji === g ? 'border-primary' : 'border-transparent'"
               :aria-label="`Gambar ${g}`"
               :aria-pressed="!form.photo && form.emoji === g"
               @click="((form.emoji = g), (form.photo = null))"
             >
-              <img :src="`/emoji/${g}.png`" alt="" class="size-9" />
+              <img :src="`/produk/${g}.jpg`" alt="" class="size-full object-cover" />
             </button>
           </div>
           <div class="flex items-center gap-3">
-            <ProductImage v-if="form.photo" :product="form" class="size-16" />
+            <ProductImage v-if="form.photo" :product="form" class="size-16 rounded-field" />
             <label class="flex flex-1 flex-col gap-1 text-sm">
               <span>Atau pakai foto</span>
               <input type="file" accept="image/*" class="file-input w-full" @change="pilihFoto" />

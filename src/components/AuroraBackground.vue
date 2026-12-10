@@ -12,11 +12,10 @@
   inset: -10px;
   z-index: -1;
   pointer-events: none;
-  background-image: repeating-linear-gradient(100deg, #fdba74 10%, #fde68a 15%, #fed7aa 20%, #fecaca 25%, #fb923c 30%);
+  background-image: repeating-linear-gradient(100deg, #9a3412 10%, #ea580c 15%, #c2410c 20%, #b91c1c 25%, #d97706 30%);
   background-size: 300% 200%;
   filter: blur(40px);
-  opacity: 0.45;
-  mask-image: radial-gradient(ellipse at 100% 0%, black 10%, transparent 70%);
+  opacity: 0.55;
   animation: aurora 60s linear infinite;
 }
 

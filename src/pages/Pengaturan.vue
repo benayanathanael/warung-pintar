@@ -68,18 +68,16 @@ function keluarSekarang() {
 </script>
 
 <template>
-  <div class="flex flex-col gap-4">
-    <h1 class="text-2xl font-extrabold">Atur</h1>
-
-    <section class="rounded-box border border-base-300 p-4">
+  <div class="flex flex-col gap-4 xl:grid xl:grid-cols-[1fr_22rem] xl:items-start">
+    <section class="panel p-4 xl:row-span-2">
       <div class="mb-2 flex items-center justify-between gap-3">
         <h2 class="font-bold">Barang ({{ products.length }})</h2>
         <button class="btn btn-primary" @click="form.open()"><Plus class="size-5" aria-hidden="true" /> Tambah</button>
       </div>
       <p v-if="!products.length" class="text-base-content/70">Belum ada barang.</p>
-      <ul class="divide-y divide-base-300">
-        <li v-for="p in products" :key="p.id" class="flex items-center gap-3 py-2">
-          <ProductImage :product="p" class="size-11 shrink-0" />
+      <ul class="grid gap-x-6 2xl:grid-cols-2">
+        <li v-for="p in products" :key="p.id" class="flex items-center gap-3 border-b border-base-200 py-2">
+          <ProductImage :product="p" class="size-14 shrink-0 rounded-field" />
           <span class="min-w-0 flex-1">
             <span class="block truncate font-semibold">{{ p.name }}</span>
             <span class="text-sm text-base-content/70">{{ rupiah(p.price) }} / {{ p.unit }}</span>
@@ -90,7 +88,7 @@ function keluarSekarang() {
       </ul>
     </section>
 
-    <section class="rounded-box border border-base-300 p-4">
+    <section class="panel p-4">
       <h2 class="mb-2 font-bold">Laporan penjualan (Excel/CSV)</h2>
       <div class="flex flex-wrap gap-2">
         <button class="btn" @click="ekspor(7)"><Download class="size-5" aria-hidden="true" /> 7 hari</button>
@@ -98,7 +96,7 @@ function keluarSekarang() {
       </div>
     </section>
 
-    <section class="rounded-box border border-base-300 p-4">
+    <section class="panel p-4">
       <h2 class="font-bold">{{ user?.shopName }}</h2>
       <p class="mb-2 text-sm text-base-content/70">{{ user?.demo ? 'Mode demo' : 'Akun warung' }}</p>
       <button class="btn mr-2" @click="panduan">Lihat panduan</button>

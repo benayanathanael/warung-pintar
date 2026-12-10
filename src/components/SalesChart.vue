@@ -33,7 +33,7 @@ const options = {
 </script>
 
 <template>
-  <div class="h-64">
+  <div class="h-72">
     <Line :data="data" :options="options" aria-label="Grafik omzet 14 hari terakhir" />
   </div>
 </template>

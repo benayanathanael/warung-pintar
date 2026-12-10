@@ -8,10 +8,10 @@ const router = createRouter({
   history: createWebHistory(),
   routes: [
     { path: '/masuk', component: () => import('./pages/Masuk.vue'), meta: { public: true } },
-    { path: '/', component: Kasir },
-    { path: '/stok', component: Stok },
-    { path: '/dasbor', component: () => import('./pages/Dasbor.vue') },
-    { path: '/pengaturan', component: Pengaturan },
+    { path: '/', component: Kasir, meta: { title: 'Kasir' } },
+    { path: '/stok', component: Stok, meta: { title: 'Stok' } },
+    { path: '/dasbor', component: () => import('./pages/Dasbor.vue'), meta: { title: 'Dasbor' } },
+    { path: '/pengaturan', component: Pengaturan, meta: { title: 'Atur' } },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
 })

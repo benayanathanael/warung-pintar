@@ -66,6 +66,6 @@ Keterbatasan yang perlu jujur disampaikan: model belum mengenal hari libur atau 
 
 ## Lisensi aset
 
-- Gambar produk: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji), MIT (`public/emoji/LICENSE`).
+- Foto produk: Wikimedia Commons; pembuat dan lisensi tiap foto ada di [`public/produk/CREDITS.md`](public/produk/CREDITS.md).
 - Efek halaman masuk: diadaptasi dari [Inspira UI](https://github.com/unovue/inspira-ui), MIT.
 - Ikon: [Lucide](https://lucide.dev), ISC. Font: Plus Jakarta Sans, OFL.

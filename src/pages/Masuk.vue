@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
+import { ShoppingBasket, Sparkles, WifiOff } from '@lucide/vue'
 import AuroraBackground from '../components/AuroraBackground.vue'
 import { useAuth } from '../composables/useAuth.js'
 import { supabase } from '../lib/supabase.js'
@@ -14,6 +15,13 @@ const shopName = ref('')
 const email = ref('')
 const password = ref('')
 const error = ref('')
+
+const MANFAAT = [
+  { icon: ShoppingBasket, teks: 'Kasir sekali ketuk, langsung dari HP' },
+  { icon: Sparkles, teks: 'Saran belanja: beli berapa, supaya tidak mubazir' },
+  { icon: WifiOff, teks: 'Tetap jalan walau sinyal putus' },
+]
+const FOTO = ['roti-tawar', 'telur', 'mie', 'kopi', 'beras', 'gorengan']
 
 async function demo() {
   loading.value = 'demo'
@@ -49,19 +57,34 @@ async function kirim() {
 </script>
 
 <template>
-  <AuroraBackground>
-  <main class="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-5 p-6">
-    <header class="text-center">
-      <img src="/emoji/toko.png" alt="" class="mx-auto size-24" />
-      <h1 class="mt-2 text-3xl font-extrabold">Warung Pintar</h1>
-      <p class="mt-1 text-base-content/70">Catat jualan, tahu berapa harus belanja.</p>
-    </header>
+  <main class="min-h-dvh lg:grid lg:grid-cols-2">
+    <AuroraBackground class="bg-primary text-primary-content">
+      <div class="mx-auto flex h-full max-w-lg flex-col justify-center gap-6 p-6 lg:p-10">
+        <p class="flex items-center gap-3 text-xl font-extrabold">
+          <img src="/icons/icon.svg" alt="" class="size-12 rounded-xl ring-2 ring-white/40" /> Warung Pintar
+        </p>
+        <h1 class="text-3xl leading-tight font-extrabold lg:text-5xl">Catat jualan, tahu berapa harus belanja.</h1>
+        <ul class="hidden flex-col gap-3 sm:flex">
+          <li v-for="m in MANFAAT" :key="m.teks" class="flex items-center gap-3 font-semibold">
+            <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-white/15">
+              <component :is="m.icon" class="size-5" aria-hidden="true" />
+            </span>
+            {{ m.teks }}
+          </li>
+        </ul>
+        <div class="hidden grid-cols-3 gap-3 lg:grid" aria-hidden="true">
+          <img v-for="f in FOTO" :key="f" :src="`/produk/${f}.jpg`" alt="" class="aspect-square rounded-box object-cover shadow-lg" />
+        </div>
+      </div>
+    </AuroraBackground>
 
-    <button class="btn btn-primary btn-lg w-full" :disabled="!!loading" @click="demo">
-      <span v-if="loading === 'demo'" class="loading loading-spinner" /> Coba Demo
-    </button>
-    <p class="text-center text-sm text-base-content/70">Tanpa daftar. Data contoh hanya disimpan di browser ini.</p>
-
+    <div class="flex flex-col justify-center p-6">
+      <div class="panel mx-auto flex w-full max-w-md flex-col gap-4 p-6">
+        <h2 class="text-2xl font-extrabold">{{ daftar ? 'Daftar warung' : 'Mulai sekarang' }}</h2>
+        <button class="btn btn-primary btn-lg w-full" :disabled="!!loading" @click="demo">
+          <span v-if="loading === 'demo'" class="loading loading-spinner" /> Coba Demo
+        </button>
+        <p class="text-center text-sm text-base-content/70">Tanpa daftar. Data contoh hanya disimpan di browser ini.</p>
     <template v-if="supabase">
       <div class="divider my-0">atau</div>
       <form class="flex flex-col gap-3" @submit.prevent="kirim">
@@ -86,6 +109,7 @@ async function kirim() {
         </button>
       </form>
     </template>
+      </div>
+    </div>
   </main>
-  </AuroraBackground>
 </template>
