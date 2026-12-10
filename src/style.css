@@ -30,7 +30,12 @@
   --color-error-content: #ffffff;
   --radius-box: 1rem;
   --radius-field: 0.75rem;
+  --radius-selector: 2rem;
   --size-field: 0.27rem; /* tombol & input minimal 48px */
+  --size-selector: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
 }
 
 @theme {
