@@ -78,3 +78,26 @@ export function adviceText(f) {
   }
   return { title, reason }
 }
+
+/** Uji tebakan pada hari-hari yang sudah lewat: tiap hari ditebak hanya dari data sebelumnya. */
+export function backtest(series, days = 7) {
+  const result = { absError: 0, actual: 0, days: 0 }
+  for (let i = Math.max(1, series.length - days); i < series.length; i++) {
+    const prior = series.slice(0, i)
+    const factors = weekdayFactors(prior)
+    const guess = smoothLevel(prior, factors) * factors[series[i].date.getDay()]
+    result.absError += Math.abs(guess - series[i].qty)
+    result.actual += series[i].qty
+    result.days++
+  }
+  return result
+}
+
+/** Akurasi gabungan 0..1 (1 - total meleset / total terjual); null jika belum ada penjualan. */
+export function overallAccuracy(results) {
+  const sold = results.filter((r) => r.actual > 0)
+  if (!sold.length) return null
+  const error = sold.reduce((s, r) => s + r.absError, 0)
+  const actual = sold.reduce((s, r) => s + r.actual, 0)
+  return clamp(1 - error / actual, 0, 1)
+}
