@@ -110,6 +110,7 @@ export function buildDemo(today) {
         created_at: at.toISOString(),
         total: items.reduce((sum, it) => sum + it.price * it.qty, 0),
         items,
+        payment: k % 3 ? 'tunai' : 'qris',
         updated_at: at.toISOString(),
         deleted: false,
         synced: 1,

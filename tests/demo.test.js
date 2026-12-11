@@ -25,6 +25,7 @@ test.each(week)('demo bercerita sama di hari apa pun: %s', (now) => {
   expect(wasteSummary(moves, products, now).qty).toBeGreaterThan(0)
   expect(rows.every((r) => r.stock >= 0)).toBe(true)
   expect(sales.every((s) => new Date(s.created_at) <= now)).toBe(true)
+  expect(new Set(sales.map((s) => s.payment))).toEqual(new Set(['tunai', 'qris']))
 })
 
 test('demo deterministik', () => expect(buildDemo(today)).toEqual(buildDemo(today)))

@@ -13,15 +13,16 @@ let stopSync = null
 
 async function seedDemo(force = false) {
   const today = new Date()
+  const versi = `${dayKey(today)} bayar` // ganti katanya kalau isi data contoh berubah
   // Data contoh dihitung dari hari ini; kalau sudah ganti hari, dibuat ulang supaya tetap terlihat baru.
-  if (!force && (await db.meta.get('demoDay'))?.value === dayKey(today)) return
+  if (!force && (await db.meta.get('demoDay'))?.value === versi) return
   const { products, sales, moves } = buildDemo(today)
   await db.transaction('rw', db.products, db.sales, db.stock_moves, db.meta, async () => {
     await Promise.all([db.products.clear(), db.sales.clear(), db.stock_moves.clear()])
     await db.products.bulkAdd(products)
     await db.sales.bulkAdd(sales)
     await db.stock_moves.bulkAdd(moves)
-    await db.meta.put({ key: 'demoDay', value: dayKey(today) })
+    await db.meta.put({ key: 'demoDay', value: versi })
   })
 }
 
