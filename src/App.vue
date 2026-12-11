@@ -38,7 +38,7 @@ async function reset() {
   <div v-else-if="route.matched.length" class="min-h-dvh pb-20 lg:pb-0 lg:pl-60" :style="{ '--header': `${height}px` }">
     <a class="skip-link" href="#main">Lewati ke isi</a>
     <AppNav />
-    <header ref="header" class="sticky top-0 z-20 bg-primary text-primary-content shadow-md">
+    <header ref="header" class="sobek-bawah sticky top-0 z-20 bg-primary text-primary-content" style="--sobek: var(--c-field)">
       <div class="flex items-center justify-between gap-3 px-4 pt-3 pb-2">
         <div class="min-w-0">
           <p class="truncate text-sm opacity-90">{{ user?.shopName }}</p>
@@ -52,7 +52,7 @@ async function reset() {
       <div id="header-tools" />
       <SyncStatus :key="user?.id" />
     </header>
-    <main id="main" tabindex="-1" class="p-4 outline-none lg:p-6">
+    <main id="main" tabindex="-1" class="p-4 pt-8 outline-none lg:p-6 lg:pt-9">
       <RouterView v-slot="{ Component, route: r }">
         <Transition :css="false" @enter="masuk" @leave="(el, done) => done()">
           <div :key="r.path"><component :is="Component" /></div>
