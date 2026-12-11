@@ -1,12 +1,20 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import Renteng from '../components/Renteng.vue'
+import { useRouter } from 'vue-router'
+import { cover } from '../motion/curtain.js'
 import { useAuth } from '../composables/useAuth.js'
 import { initFill } from '../motion/index.js'
 
 const { user } = useAuth()
 const KOPI = { key: 'kopi', name: 'Kopi sachet', short: 'Kopi', foil: '#3b2416', ink: '#fff', price: 'Rp2.000' }
 const root = ref(null)
+const router = useRouter()
+// tirai turun dulu; App.vue mengangkatnya setelah halaman baru terpasang
+const pulang = async (to) => {
+  await cover()
+  router.push(to)
+}
 let off = () => {}
 onMounted(() => (off = initFill(root.value)))
 onBeforeUnmount(() => off())
@@ -21,13 +29,14 @@ onBeforeUnmount(() => off())
     <div class="flex flex-col items-center gap-6 pt-[10svh] text-center">
       <h1 class="display text-[length:var(--t-xl)]">Rentengnya kosong.</h1>
       <p class="max-w-md text-lg text-white">Halaman ini tidak ada. Mungkin alamatnya salah ketik.</p>
-      <RouterLink
-        :to="user ? '/' : '/masuk'"
+      <a
+        :href="user ? '/' : '/masuk'"
+        @click.prevent="pulang(user ? '/' : '/masuk')"
         data-fill
         class="rounded-full bg-white px-7 py-3 text-lg font-extrabold text-[var(--c-field)] [--fill:var(--c-ink)]"
       >
         <span class="fill" aria-hidden="true" />{{ user ? 'Kembali ke kasir' : 'Ke halaman depan' }}
-      </RouterLink>
+      </a>
     </div>
   </main>
 </template>

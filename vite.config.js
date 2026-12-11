@@ -1,3 +1,4 @@
+import { copyFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
@@ -8,13 +9,15 @@ export default defineConfig({
     vue(),
     tailwindcss(),
     // Service worker menyimpan seluruh aplikasi di HP supaya bisa dibuka tanpa internet.
+    // Vercel mengirim 404.html dengan status 404 untuk alamat di luar daftar di vercel.json
+    { name: 'halaman-404', apply: 'build', writeBundle: () => copyFileSync('dist/index.html', 'dist/404.html') },
     VitePWA({
       registerType: 'autoUpdate',
-      workbox: { globPatterns: ['**/*.{js,css,html,png,jpg,svg,woff2}'] },
+      workbox: { globPatterns: ['**/*.{js,css,html,png,jpg,svg,woff2}'], globIgnores: ['404.html', 'og.png'] },
       manifest: {
         name: 'Warung Pintar',
         short_name: 'Warung Pintar',
-        description: 'Kasir HP dan saran belanja stok untuk warung.',
+        description: 'Kasir web dan saran belanja stok untuk warung.',
         lang: 'id',
         theme_color: '#c2410c',
         background_color: '#ffffff',
