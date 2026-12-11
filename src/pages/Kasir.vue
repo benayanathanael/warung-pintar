@@ -10,14 +10,12 @@ import { useCart } from '../composables/useCart.js'
 import { useStockRows } from '../composables/useStockRows.js'
 import { rupiah } from '../lib/format.js'
 import { fly, reduced, swing } from '../motion/index.js'
-import { useRolling } from '../motion/rolling.js'
 
 const rows = useStockRows()
 const { items, total, count, busy, add, checkout } = useCart()
 const cari = ref('')
 const sheet = ref(null)
 const struk = ref(null) // { id, items, total } selama struk beranimasi
-const totalBergulir = useRolling(total)
 
 // kartu berayun, fotonya terbang ke keranjang yang sedang tampil (panel laptop atau tombol HP)
 function tambah(product, e) {
@@ -69,7 +67,7 @@ async function selesai() {
 <template>
   <Teleport defer to="#header-tools">
     <div class="flex flex-col gap-2 px-4 pb-3 sm:flex-row sm:items-center">
-      <p class="tabular text-xl font-extrabold whitespace-nowrap sm:min-w-72" aria-hidden="true">Total {{ rupiah(totalBergulir) }} · {{ count }} barang</p>
+      <p class="tabular text-xl font-extrabold whitespace-nowrap sm:min-w-72" aria-hidden="true">Total {{ rupiah(total) }} · {{ count }} barang</p>
       <p class="sr-only" aria-live="polite">Total {{ rupiah(total) }}, {{ count }} barang</p>
       <label class="input w-full border-0 text-base-content">
         <Search class="size-5 opacity-60" aria-hidden="true" />
@@ -89,7 +87,7 @@ async function selesai() {
         <li v-for="r in shown" :key="r.product.id" class="gantung flex flex-col">
           <span class="renteng__clip" style="--clip: 1rem" aria-hidden="true" />
           <button
-            class="flex flex-1 origin-top cursor-pointer text-left drop-shadow-md transition-[rotate,scale] duration-500 ease-[cubic-bezier(0.3,1.8,0.5,1)] hover:rotate-2 active:scale-95"
+            class="flex flex-1 origin-top cursor-pointer text-left transition-[rotate,scale] duration-500 ease-[cubic-bezier(0.3,1.8,0.5,1)] hover:rotate-2 active:scale-95"
             @click="tambah(r.product, $event)"
           >
             <span class="kartu gerigi relative flex w-full flex-col" :class="inCart.get(r.product.id) ? 'bg-[#f9d9cf]' : 'bg-base-100'">
@@ -117,7 +115,7 @@ async function selesai() {
     <aside class="sticky top-[calc(var(--header)+1.5rem)] hidden lg:block">
       <!-- mulut printer, keranjangnya adalah struk yang sedang dicetak -->
       <div class="relative z-[1] h-4 rounded-full bg-[var(--c-ink)] shadow-md" aria-hidden="true" />
-      <div class="mx-2 -mt-2 drop-shadow-lg">
+      <div class="mx-2 -mt-2">
         <CartPanel class="gerigi h-[calc(100dvh-var(--header)-4.5rem)] bg-base-100 px-4 pt-8 pb-7" :products="products" @checkout="selesai" />
       </div>
     </aside>
@@ -127,7 +125,7 @@ async function selesai() {
         <ShoppingCart class="size-6" />
       </button>
       <button class="btn btn-secondary btn-lg flex-1 font-extrabold" :disabled="!count || busy" @click="selesai">
-        Selesai · <span class="tabular">{{ rupiah(totalBergulir) }}</span>
+        Selesai · <span class="tabular">{{ rupiah(total) }}</span>
       </button>
     </div>
 

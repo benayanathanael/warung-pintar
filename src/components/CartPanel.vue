@@ -3,12 +3,10 @@ import { Minus, Plus, ShoppingCart } from '@lucide/vue'
 import ProductImage from './ProductImage.vue'
 import { useCart } from '../composables/useCart.js'
 import { rupiah } from '../lib/format.js'
-import { useRolling } from '../motion/rolling.js'
 
 defineProps({ products: { type: Map, required: true } })
 defineEmits(['checkout'])
 const { items, total, count, busy, add, dec } = useCart()
-const totalBergulir = useRolling(total)
 </script>
 
 <template>
@@ -38,7 +36,7 @@ const totalBergulir = useRolling(total)
     </ul>
     <div class="flex items-center justify-between border-t border-dashed border-base-300 pt-3">
       <span class="font-semibold">Total</span>
-      <span class="tabular text-2xl font-extrabold">{{ rupiah(totalBergulir) }}</span>
+      <span class="tabular text-2xl font-extrabold">{{ rupiah(total) }}</span>
     </div>
     <button class="btn btn-secondary btn-lg w-full font-extrabold" aria-keyshortcuts="Control+Enter" :disabled="!items.length || busy" @click="$emit('checkout')">
       Selesai <kbd class="kbd kbd-sm hidden border-white/40 bg-white/15 lg:inline-flex" aria-hidden="true">Ctrl Enter</kbd>
