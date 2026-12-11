@@ -1,7 +1,7 @@
 import { test, expect } from 'vitest'
 import { backtest, overallAccuracy } from '../src/lib/forecast.js'
 import { shoppingList, shoppingText, waUrl } from '../src/lib/shopping.js'
-import { todaySummary, topProducts, revenueSeries, wasteSummary, salesByDay } from '../src/lib/stats.js'
+import { todaySummary, topProducts, revenueSeries, wasteSummary, salesByDay, filterSales } from '../src/lib/stats.js'
 import { salesCsv } from '../src/lib/csv.js'
 import { addDays } from '../src/lib/date.js'
 import { flat, today } from './helpers.js'
@@ -80,4 +80,18 @@ test('transaksi dikelompokkan per hari, terbaru di atas, tanpa yang dihapus', ()
     ['2026-12-11', 2000, ['c']],
     ['2026-12-10', 1500, ['b', 'a']],
   ])
+})
+
+test('transaksi disaring menurut tanggal dan pencarian', () => {
+  const jual = (id, hari, payment, ...nama) => ({ id, created_at: new Date(`2026-12-${hari}`).toISOString(), payment, items: nama.map((name) => ({ name })) })
+  const sales = [jual('a', '09T00:00', 'tunai', 'Roti tawar'), jual('b', '10T12:00', 'qris', 'Kopi sachet', 'Telur'), jual('c', '11T23:59', undefined, 'Roti manis')]
+  const cari = (f) => filterSales(sales, f).map((s) => s.id)
+  expect(cari({})).toEqual(['a', 'b', 'c'])
+  expect(cari({ dari: '2026-12-10' })).toEqual(['b', 'c'])
+  expect(cari({ sampai: '2026-12-10' })).toEqual(['a', 'b'])
+  expect(cari({ dari: '2026-12-09', sampai: '2026-12-09' })).toEqual(['a'])
+  expect(cari({ cari: '  ROTI ' })).toEqual(['a', 'c'])
+  expect(cari({ cari: 'qris' })).toEqual(['b'])
+  expect(cari({ cari: 'roti', dari: '2026-12-10' })).toEqual(['c'])
+  expect(cari({ cari: 'sabun' })).toEqual([])
 })

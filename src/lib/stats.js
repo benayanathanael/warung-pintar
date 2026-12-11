@@ -1,4 +1,5 @@
 import { addDays, dayKey } from './date.js'
+import { CARA_BAYAR } from './format.js'
 
 /** Baris yang belum dihapus dalam `days` hari terakhir, termasuk hari ini. */
 export function recent(rows, today, days) {
@@ -19,6 +20,16 @@ export function revenueSeries(sales, today, days = 14) {
   return Array.from({ length: days }, (_, i) => {
     const date = addDays(today, i + 1 - days)
     return { date, total: totals.get(dayKey(date)) ?? 0 }
+  })
+}
+
+/** Saring transaksi: `cari` nama barang atau cara bayar, `dari`/`sampai` 'YYYY-MM-DD'. Yang kosong diabaikan. */
+export function filterSales(sales, { cari = '', dari, sampai }) {
+  const kata = cari.trim().toLowerCase()
+  return sales.filter((s) => {
+    const key = dayKey(s.created_at)
+    if ((dari && key < dari) || (sampai && key > sampai)) return false
+    return [...s.items.map((i) => i.name), CARA_BAYAR[s.payment] ?? ''].some((t) => t.toLowerCase().includes(kata))
   })
 }
 

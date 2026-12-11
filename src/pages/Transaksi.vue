@@ -1,15 +1,22 @@
 <script setup>
-import { computed, ref } from 'vue'
-import { ChevronDown } from '@lucide/vue'
+import { computed, reactive, ref } from 'vue'
+import { ChevronDown, Search, X } from '@lucide/vue'
 import { useLive } from '../composables/useLive.js'
 import { dayKey } from '../lib/date.js'
 import { db } from '../lib/db.js'
 import { CARA_BAYAR, rupiah } from '../lib/format.js'
-import { salesByDay } from '../lib/stats.js'
+import { filterSales, salesByDay } from '../lib/stats.js'
 
 // shortcut: seluruh riwayat dibaca sekaligus; batasi per tanggal jika transaksi sudah puluhan ribu.
 const sales = useLive(() => db.sales.toArray(), null)
-const semua = computed(() => salesByDay(sales.value ?? []))
+const filter = reactive({ cari: '', dari: '', sampai: '' })
+const adaFilter = computed(() => !!(filter.cari.trim() || filter.dari || filter.sampai))
+const hapusFilter = () => Object.assign(filter, { cari: '', dari: '', sampai: '' })
+const semua = computed(() => salesByDay(filterSales(sales.value ?? [], filter)))
+const ketemu = computed(() => ({
+  jumlah: semua.value.reduce((n, h) => n + h.sales.length, 0),
+  total: semua.value.reduce((n, h) => n + h.total, 0),
+}))
 const tampil = ref(7) // hari
 const hari = computed(() => semua.value.slice(0, tampil.value))
 
@@ -20,7 +27,23 @@ const bayar = (s) => CARA_BAYAR[s.payment] ?? 'Tidak tercatat' // transaksi sebe
 
 <template>
   <div v-if="sales" class="flex flex-col gap-6">
-    <p v-if="!semua.length" class="panel p-8 text-center">
+    <div v-if="sales.length" class="panel p-4">
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_auto_auto]">
+        <label class="input w-full sm:col-span-2 lg:col-span-1">
+          <Search class="size-5 opacity-60" aria-hidden="true" />
+          <input v-model="filter.cari" type="search" placeholder="Cari barang atau cara bayar…" aria-label="Cari transaksi" />
+        </label>
+        <label class="input w-full"><span class="label text-base-content/80">Dari</span><input v-model="filter.dari" type="date" :max="filter.sampai || dayKey(new Date())" /></label>
+        <label class="input w-full"><span class="label text-base-content/80">Sampai</span><input v-model="filter.sampai" type="date" :min="filter.dari" :max="dayKey(new Date())" /></label>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-x-4" :class="{ 'mt-3': adaFilter }">
+        <p class="tabular font-semibold" aria-live="polite">{{ adaFilter ? `${ketemu.jumlah} transaksi ditemukan · ${rupiah(ketemu.total)}` : '' }}</p>
+        <button v-if="adaFilter" class="btn btn-ghost" @click="hapusFilter"><X class="size-5" aria-hidden="true" /> Hapus filter</button>
+      </div>
+    </div>
+
+    <p v-if="!semua.length && adaFilter" class="panel p-8 text-center">Tidak ada transaksi yang cocok.</p>
+    <p v-else-if="!semua.length" class="panel p-8 text-center">
       Belum ada transaksi. <RouterLink to="/" class="link link-primary">Mulai jualan di Kasir</RouterLink>.
     </p>
 
