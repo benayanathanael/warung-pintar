@@ -18,7 +18,7 @@ Warung Pintar mencatat penjualan lewat kasir, lalu memakai catatan itu untuk mem
 
 | Halaman | Yang bisa dilakukan |
 |---|---|
-| **Kasir** | Jual dengan klik foto barang, cari barang, bayar tunai atau QRIS, struk setelah transaksi |
+| **Kasir** | Jual dengan klik foto barang, cari barang, bayar tunai (kembalian dihitung otomatis) atau QRIS, struk setelah transaksi |
 | **Stok** | Lihat barang yang segera habis atau mudah basi, saran beli beserta alasannya, catat barang masuk dan terbuang |
 | **Daftar Belanja** | Semua saran jadi satu daftar, siap dikirim ke WhatsApp |
 | **Transaksi** | Riwayat penjualan per hari, bisa dicari dan disaring menurut tanggal, dengan detail barang, jumlah, harga, total, metode pembayaran, dan waktu |

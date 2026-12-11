@@ -4,7 +4,7 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { gsap } from '../motion/index.js'
 import { CARA_BAYAR, rupiah } from '../lib/format.js'
 
-defineProps({ items: { type: Array, required: true }, total: { type: Number, required: true }, payment: { type: String, required: true } })
+defineProps({ items: { type: Array, required: true }, total: { type: Number, required: true }, payment: { type: String, required: true }, kembalian: { type: Number, default: 0 } })
 const emit = defineEmits(['done'])
 const el = ref(null)
 let tl
@@ -32,6 +32,7 @@ onBeforeUnmount(() => tl?.kill())
             <li v-if="items.length > 5">dan {{ items.length - 5 }} barang lain</li>
           </ul>
           <p class="flex justify-between text-lg font-extrabold"><span>Total</span><span>{{ rupiah(total) }}</span></p>
+          <p v-if="kembalian" class="flex justify-between text-sm font-semibold"><span>Kembali</span><span>{{ rupiah(kembalian) }}</span></p>
         </div>
       </div>
     </div>

@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest'
-import { rupiah } from '../src/lib/format.js'
+import { rupiah, uangCepat } from '../src/lib/format.js'
 import { dayKey, addDays, monthCells, shiftMonth, pickRange } from '../src/lib/date.js'
 
 test('rupiah', () => expect(rupiah(25000).replace(/\s/g, ' ')).toBe('Rp 25.000'))
@@ -25,3 +25,10 @@ test('pilih rentang tanggal', () => {
   expect(pickRange(awal, '2026-12-05')).toEqual({ dari: '2026-12-05', sampai: '2026-12-07' }) // diklik terbalik
   expect(pickRange({ dari: '2026-12-05', sampai: '2026-12-07' }, '2026-12-01')).toEqual({ dari: '2026-12-01', sampai: '' })
 })
+
+test.each([
+  [4000, [4000, 5000, 10000, 20000]],
+  [9500, [9500, 10000, 20000, 50000]],
+  [20000, [20000, 50000, 100000]],
+  [171000, [171000, 175000, 180000, 200000]],
+])('pilihan uang untuk %i: uang pas, lalu yang biasa disodorkan', (total, pilihan) => expect(uangCepat(total)).toEqual(pilihan))

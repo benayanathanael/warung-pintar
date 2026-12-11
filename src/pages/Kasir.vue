@@ -17,7 +17,7 @@ const { items, total, count, busy, add, checkout } = useCart()
 const cari = ref('')
 const sheet = ref(null)
 const bayar = ref(null)
-const struk = ref(null) // { id, items, total, payment } selama struk beranimasi
+const struk = ref(null) // { id, items, total, payment, kembalian } selama struk beranimasi
 
 // kartu berayun, fotonya terbang ke keranjang yang sedang tampil (panel laptop atau tombol HP)
 function tambah(product, e) {
@@ -56,14 +56,14 @@ function selesai() {
   if (count.value && !busy.value) bayar.value.open()
 }
 
-async function simpan(payment) {
+async function simpan(payment, kembalian) {
   const isi = items.value.map((i) => ({ ...i })) // checkout mengosongkan keranjang
   try {
     const sale = await checkout(payment)
     if (!sale) return
     sheet.value?.close()
-    if (!reduced()) struk.value = { id: sale.id, items: isi, total: sale.total, payment }
-    toast.success(`Tersimpan · ${rupiah(sale.total)} · ${CARA_BAYAR[payment]}`)
+    if (!reduced()) struk.value = { id: sale.id, items: isi, total: sale.total, payment, kembalian }
+    toast.success(`Tersimpan · ${rupiah(sale.total)} · ${CARA_BAYAR[payment]}${kembalian ? ` · kembali ${rupiah(kembalian)}` : ''}`)
   } catch (e) {
     console.error(e)
     toast.error('Gagal menyimpan. Keranjang tetap ada, coba lagi.')
@@ -136,7 +136,7 @@ async function simpan(payment) {
       </button>
     </div>
 
-    <Struk v-if="struk" :key="struk.id" :items="struk.items" :total="struk.total" :payment="struk.payment" @done="struk = null" />
+    <Struk v-if="struk" :key="struk.id" :items="struk.items" :total="struk.total" :payment="struk.payment" :kembalian="struk.kembalian" @done="struk = null" />
 
     <BayarDialog ref="bayar" :total="total" @bayar="simpan" />
 
