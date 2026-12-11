@@ -11,3 +11,22 @@ export function addDays(d, n) {
   x.setDate(x.getDate() + n)
   return x
 }
+
+/** Kotak kalender satu bulan ('YYYY-MM') mulai hari Minggu; null = kotak kosong sebelum tanggal 1. */
+export function monthCells(month) {
+  const [y, m] = month.split('-').map(Number)
+  const kosong = new Date(y, m - 1, 1).getDay()
+  const jumlah = new Date(y, m, 0).getDate()
+  return [...Array(kosong).fill(null), ...Array.from({ length: jumlah }, (_, i) => `${month}-${pad(i + 1)}`)]
+}
+
+export function shiftMonth(month, n) {
+  const [y, m] = month.split('-').map(Number)
+  return dayKey(new Date(y, m - 1 + n, 1)).slice(0, 7)
+}
+
+/** Klik pertama = awal, klik kedua = akhir (boleh terbalik), klik ketiga mulai lagi. */
+export function pickRange({ dari, sampai }, key) {
+  if (!dari || sampai) return { dari: key, sampai: '' }
+  return key < dari ? { dari: key, sampai: dari } : { dari, sampai: key }
+}

@@ -1,6 +1,7 @@
 <script setup>
 import { computed, reactive, ref } from 'vue'
 import { ChevronDown, Search, X } from '@lucide/vue'
+import PilihTanggal from '../components/PilihTanggal.vue'
 import { useLive } from '../composables/useLive.js'
 import { dayKey } from '../lib/date.js'
 import { db } from '../lib/db.js'
@@ -28,17 +29,18 @@ const bayar = (s) => CARA_BAYAR[s.payment] ?? 'Tidak tercatat' // transaksi sebe
 <template>
   <div v-if="sales" class="flex flex-col gap-6">
     <div v-if="sales.length" class="panel p-4">
-      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_auto_auto]">
-        <label class="input w-full sm:col-span-2 lg:col-span-1">
+      <div class="flex flex-col gap-3 sm:flex-row">
+        <label class="input w-full flex-1">
           <Search class="size-5 opacity-60" aria-hidden="true" />
-          <input v-model="filter.cari" type="search" placeholder="Cari barang atau cara bayar…" aria-label="Cari transaksi" />
+          <input v-model="filter.cari" type="search" class="cari" placeholder="Cari barang atau cara bayar…" aria-label="Cari transaksi" />
         </label>
-        <label class="input w-full"><span class="label text-base-content/80">Dari</span><input v-model="filter.dari" type="date" :max="filter.sampai || dayKey(new Date())" /></label>
-        <label class="input w-full"><span class="label text-base-content/80">Sampai</span><input v-model="filter.sampai" type="date" :min="filter.dari" :max="dayKey(new Date())" /></label>
+        <PilihTanggal v-model:dari="filter.dari" v-model:sampai="filter.sampai" />
       </div>
-      <div class="flex flex-wrap items-center justify-between gap-x-4" :class="{ 'mt-3': adaFilter }">
-        <p class="tabular font-semibold" aria-live="polite">{{ adaFilter ? `${ketemu.jumlah} transaksi ditemukan · ${rupiah(ketemu.total)}` : '' }}</p>
-        <button v-if="adaFilter" class="btn btn-ghost" @click="hapusFilter"><X class="size-5" aria-hidden="true" /> Hapus filter</button>
+      <div class="flex items-center justify-between gap-3" :class="{ 'mt-4 border-t border-dashed border-base-300 pt-3': adaFilter }">
+        <p class="tabular font-semibold" aria-live="polite">
+          <template v-if="adaFilter">{{ ketemu.jumlah }} transaksi · {{ rupiah(ketemu.total) }}</template>
+        </p>
+        <button v-if="adaFilter" class="btn btn-ghost -my-1 -mr-2 shrink-0" @click="hapusFilter"><X class="size-5" aria-hidden="true" /> Hapus filter</button>
       </div>
     </div>
 
@@ -105,6 +107,7 @@ const bayar = (s) => CARA_BAYAR[s.payment] ?? 'Tidak tercatat' // transaksi sebe
 </template>
 
 <style scoped>
+.cari::-webkit-search-cancel-button { display: none; } /* sudah ada Hapus filter */
 summary { list-style: none; outline-offset: -3px; /* panel memotong garis fokus di luarnya */ }
 summary::-webkit-details-marker { display: none; }
 .panah { transition: rotate 0.25s; }
