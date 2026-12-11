@@ -8,20 +8,55 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#C2410C" />
-    <meta name="description" content="Kasir HP dan saran belanja stok untuk warung, tetap jalan tanpa internet." />
+    <meta name="description" content="Kasir web dan saran belanja stok untuk warung, tetap jalan tanpa internet." />
     <link rel="icon" href="/icons/icon.svg" />
     <meta property="og:title" content="Warung Pintar" />
-    <meta property="og:description" content="Kasir HP untuk warung. Tahu barang apa yang perlu dibeli, berapa banyak, dan kapan." />
+    <meta property="og:description" content="Kasir web untuk warung. Tahu barang apa yang perlu dibeli, berapa banyak, dan kapan." />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="/og.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json">
-      {"@context":"https://schema.org","@type":"WebApplication","name":"Warung Pintar","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":"id","description":"Kasir HP untuk warung yang memberi tahu barang apa yang perlu dibeli, berapa banyak, dan kapan. Tetap jalan tanpa internet."}
+      {"@context":"https://schema.org","@type":"WebApplication","name":"Warung Pintar","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":"id","description":"Kasir web untuk warung yang memberi tahu barang apa yang perlu dibeli, berapa banyak, dan kapan. Tetap jalan tanpa internet."}
     </script>
     <title>Warung Pintar · Kasir dan saran stok untuk warung</title>
   </head>
   <body>
-    <div id="app"></div>
+    <!-- Kerangka statis halaman depan: langsung terbaca sebelum JS siap, juga oleh mesin pencari.
+         Vue menggantinya saat siap. Teksnya dijaga sama dengan Masuk.vue oleh tests/shell.test.js. -->
+    <div id="app">
+      <div id="shell" class="bg-[var(--c-paper)] text-[var(--c-ink)]">
+        <header class="relative grid min-h-svh grid-rows-[auto_1fr_auto] overflow-clip bg-[var(--c-field)] px-[var(--gutter)] pb-[var(--gutter)] text-white">
+          <nav class="relative z-10 flex items-center justify-between gap-4 py-4" aria-label="Utama">
+            <a href="/masuk" class="group flex items-center gap-2 py-1 font-extrabold whitespace-nowrap">
+              <img src="/icons/icon.svg" alt="" width="36" height="36" class="size-9 origin-top rounded-lg ring-2 ring-white/40" /> Warung Pintar
+            </a>
+          </nav>
+          <div></div>
+          <div class="relative z-[2] grid gap-6 lg:grid-cols-12 lg:items-end">
+            <div class="lg:col-span-7">
+              <h1 class="display text-[length:var(--t-xl)] lg:-ml-[0.05em]">Tahu barang habis sebelum habis.</h1>
+              <p class="mt-5 max-w-2xl text-lg text-white">Kasir web untuk warung. Tiap jualan tercatat, lalu Warung Pintar memberi tahu barang apa yang perlu dibeli, berapa banyak, dan kapan.</p>
+            </div>
+            <p class="min-h-[8.5rem] text-sm text-white lg:col-span-5 lg:text-right">Membuka warung…</p>
+          </div>
+        </header>
+        <main class="px-[var(--gutter)] py-10">
+          <h2>Cara kerja</h2>
+          <h3>Setiap ketukan di kasir menyobek satu sachet.</h3>
+          <h3>Warung Pintar menghitung seberapa cepat barang laku.</h3>
+          <h3>Sebelum renteng kosong, kamu sudah tahu harus beli berapa.</h3>
+          <h2>Dibuat untuk warung, bukan untuk kantor.</h2>
+          <p>Semua data disimpan di perangkat ini dulu. Begitu sinyal kembali, data dikirim ke akun warung.</p>
+          <p>Tiap saran diuji ke penjualan 7 hari terakhir. Hasil ketepatannya tampil di halaman Stok.</p>
+          <p>Roti dan gorengan diberi batas beli sesuai umur simpannya. Yang terbuang dicatat di Dasbor.</p>
+          <p>Daftar belanja disusun otomatis, lalu dibagikan lewat WhatsApp dengan satu ketukan.</p>
+        </main>
+      </div>
+    </div>
+    <script>
+      // pengguna yang sudah masuk, dan alamat lain, tidak perlu melihat halaman depan sekilas
+      if (location.pathname !== '/masuk' && !(location.pathname === '/' && !localStorage.getItem('wp-user'))) document.getElementById('shell').remove()
+    </script>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
