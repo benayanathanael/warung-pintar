@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { Line } from 'vue-chartjs'
 import { CategoryScale, Chart, Filler, LinearScale, LineElement, PointElement, Tooltip } from 'chart.js'
 import { rupiah } from '../lib/format.js'
+import { reduced } from '../motion/index.js'
 
 Chart.register(CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip)
 
@@ -26,14 +27,15 @@ const ringkas = new Intl.NumberFormat('id-ID', { notation: 'compact' })
 const options = {
   responsive: true,
   maintainAspectRatio: false,
-  animation: false,
+  animation: reduced() ? false : { duration: 1400, easing: 'easeOutQuart' },
+  font: { family: 'Plus Jakarta Sans Variable' },
   plugins: { tooltip: { callbacks: { label: (c) => rupiah(c.parsed.y) } } },
   scales: { y: { beginAtZero: true, ticks: { callback: (v) => ringkas.format(v) } } },
 }
 </script>
 
 <template>
-  <div class="h-72">
+  <div class="h-72 lg:h-96">
     <Line :data="data" :options="options" aria-label="Grafik omzet 14 hari terakhir" />
   </div>
 </template>

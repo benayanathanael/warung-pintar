@@ -1,17 +1,18 @@
 <script setup>
-import { computed } from 'vue'
-import { useNow } from '@vueuse/core'
+import { computed, nextTick, watch } from 'vue'
+import { useIntervalFn, useNow } from '@vueuse/core'
 import { Banknote, ReceiptText, Trash2 } from '@lucide/vue'
-import ProductImage from '../components/ProductImage.vue'
+import Renteng from '../components/Renteng.vue'
 import SalesChart from '../components/SalesChart.vue'
 import { useLive } from '../composables/useLive.js'
 import { db } from '../lib/db.js'
 import { rupiah } from '../lib/format.js'
+import { gsap, reduced } from '../motion/index.js'
 import { useRolling } from '../motion/rolling.js'
 import { revenueSeries, todaySummary, topProducts, wasteSummary } from '../lib/stats.js'
 
 const data = useLive(() => Promise.all([db.sales.toArray(), db.stock_moves.toArray(), db.products.toArray()]), null)
-const now = useNow({ interval: 60_000 })
+const now = useNow({ scheduler: (cb) => useIntervalFn(cb, 60_000) })
 
 const view = computed(() => {
   if (!data.value) return null
@@ -26,6 +27,22 @@ const view = computed(() => {
     waste: wasteSummary(moves, products, now.value),
   }
 })
+// terlaris: panjang renteng = banyaknya yang laku, paling panjang 5 sachet
+const FOIL = [['#c2410c', '#fff'], ['#3b2416', '#fff'], ['#facc15', '#1f1a17'], ['#1d4ed8', '#fff'], ['#166534', '#fff']]
+const terlaris = computed(() =>
+  (view.value?.top ?? []).map((t, i) => ({
+    ...t,
+    panjang: Math.max(1, Math.round((t.qty / view.value.max) * 5)),
+    item: { img: t.product.photo, key: t.product.emoji, short: t.name.split(' ')[0], foil: FOIL[i % 5][0], ink: FOIL[i % 5][1], price: `${t.qty}` },
+  })),
+)
+// kartu angka jatuh lalu berayun dari talinya, sekali saat dasbor dibuka
+const berhenti = watch(view, async (v) => {
+  if (!v) return
+  nextTick(() => berhenti())
+  await nextTick()
+  if (!reduced()) gsap.from('[data-gantung]', { y: -60, rotation: (i) => (i % 2 ? 9 : -9), autoAlpha: 0, transformOrigin: '50% 0%', duration: 1.6, stagger: 0.1, ease: 'elastic.out(1, 0.4)', clearProps: 'all' })
+}, { immediate: true })
 // angka naik dari nol saat dasbor dibuka
 const omzet = useRolling(computed(() => view.value?.today.revenue ?? 0), 0)
 const transaksi = useRolling(computed(() => view.value?.today.count ?? 0), 0)
@@ -34,39 +51,45 @@ const terbuang = useRolling(computed(() => view.value?.waste.qty ?? 0), 0)
 
 <template>
   <div v-if="view" class="grid gap-4 lg:grid-cols-3">
-    <section data-tour="omzet" class="panel flex items-center gap-4 p-4">
-      <span class="flex size-14 shrink-0 items-center justify-center rounded-full bg-orange-100 text-primary">
+    <div class="gantung flex"><span class="renteng__clip" style="--clip: 1rem" aria-hidden="true" />
+    <section data-tour="omzet" data-gantung class="kartu-angka gerigi bg-[var(--c-field)] text-white">
+      <span class="flex size-14 shrink-0 items-center justify-center rounded-full bg-current/15">
         <Banknote class="size-7" aria-hidden="true" />
       </span>
       <div>
-        <h2 class="text-sm font-semibold text-base-content/70">Omzet hari ini</h2>
-        <p class="tabular text-3xl font-extrabold">{{ rupiah(omzet) }}</p>
-        <p v-if="view.today.changePct !== null" class="text-sm font-semibold" :class="view.today.changePct >= 0 ? 'text-success' : 'text-error'">
+        <h2 class="text-sm font-semibold">Omzet hari ini</h2>
+        <p class="tabular text-4xl font-extrabold">{{ rupiah(omzet) }}</p>
+        <p v-if="view.today.changePct !== null" class="text-sm font-semibold">
           {{ view.today.changePct >= 0 ? 'naik' : 'turun' }} {{ Math.abs(view.today.changePct) }}% dari kemarin
         </p>
       </div>
     </section>
+    </div>
 
-    <section class="panel flex items-center gap-4 p-4">
-      <span class="flex size-14 shrink-0 items-center justify-center rounded-full bg-sky-100 text-info">
+    <div class="gantung flex"><span class="renteng__clip" style="--clip: 1rem" aria-hidden="true" />
+    <section data-gantung class="kartu-angka gerigi bg-[var(--c-accent)]">
+      <span class="flex size-14 shrink-0 items-center justify-center rounded-full bg-current/15">
         <ReceiptText class="size-7" aria-hidden="true" />
       </span>
       <div>
-        <h2 class="text-sm font-semibold text-base-content/70">Transaksi hari ini</h2>
-        <p class="tabular text-3xl font-extrabold">{{ transaksi }}</p>
+        <h2 class="text-sm font-semibold">Transaksi hari ini</h2>
+        <p class="tabular text-4xl font-extrabold">{{ transaksi }}</p>
       </div>
     </section>
+    </div>
 
-    <section data-tour="terbuang" class="panel flex items-center gap-4 p-4">
-      <span class="flex size-14 shrink-0 items-center justify-center rounded-full bg-red-100 text-error">
+    <div class="gantung flex"><span class="renteng__clip" style="--clip: 1rem" aria-hidden="true" />
+    <section data-tour="terbuang" data-gantung class="kartu-angka gerigi bg-[var(--c-ink)] text-white">
+      <span class="flex size-14 shrink-0 items-center justify-center rounded-full bg-current/15">
         <Trash2 class="size-7" aria-hidden="true" />
       </span>
       <div>
-        <h2 class="text-sm font-semibold text-base-content/70">Terbuang 30 hari</h2>
-        <p class="tabular text-3xl font-extrabold">{{ terbuang }} barang</p>
+        <h2 class="text-sm font-semibold">Terbuang 30 hari</h2>
+        <p class="tabular text-4xl font-extrabold">{{ terbuang }} barang</p>
         <p class="text-sm">±{{ rupiah(view.waste.value) }} (harga jual)</p>
       </div>
     </section>
+    </div>
 
     <section class="panel p-4 lg:col-span-2">
       <h2 class="mb-3 font-bold">Omzet 14 hari</h2>
@@ -77,17 +100,17 @@ const terbuang = useRolling(computed(() => view.value?.waste.qty ?? 0), 0)
     <section class="panel p-4">
       <h2 class="mb-3 font-bold">Terlaris 7 hari</h2>
       <p v-if="!view.top.length" class="text-base-content/70">Belum ada penjualan.</p>
-      <ol class="flex flex-col gap-3">
-        <li v-for="p in view.top" :key="p.name" class="flex items-center gap-3">
-          <ProductImage :product="p.product" class="size-11 shrink-0 rounded-field" />
-          <div class="min-w-0 flex-1">
-            <div class="flex justify-between gap-3 text-sm">
-              <span class="truncate font-semibold">{{ p.name }}</span><strong>{{ p.qty }}</strong>
-            </div>
-            <progress class="progress progress-primary w-full" :value="p.qty" :max="view.max" :aria-label="`${p.name} terjual ${p.qty}`" />
-          </div>
+      <ol class="relative flex justify-between pt-2">
+        <li v-for="(p, i) in terlaris" :key="p.name" class="flex min-w-0 flex-1 flex-col items-center">
+          <span class="sr-only">{{ p.name }} terjual {{ p.qty }}</span>
+          <Renteng :key="p.panjang" :item="p.item" :count="p.panjang" size="md" :phase="i * 1.7" aria-hidden="true" />
         </li>
+        <span class="absolute -inset-x-4 top-2 h-[3px] bg-[#3b2416]/60" aria-hidden="true" />
       </ol>
     </section>
   </div>
 </template>
+
+<style scoped>
+.kartu-angka { --z: 0.5rem; display: flex; flex: 1; align-items: center; gap: 1rem; padding: 1.75rem 1.25rem; }
+</style>
