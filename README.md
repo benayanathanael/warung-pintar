@@ -1,6 +1,6 @@
 # Warung Pintar
 
-Kasir HP dan saran belanja stok untuk warung, toko kelontong, dan UMKM kuliner. Tetap jalan tanpa internet.
+Kasir web dan saran belanja stok untuk warung, toko kelontong, dan UMKM kuliner. Tetap jalan tanpa internet.
 
 ## Menjalankan
 

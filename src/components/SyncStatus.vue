@@ -15,7 +15,7 @@ const pending = useLive(async () => ({ sales: await count('sales'), other: (awai
 })
 
 const status = computed(() => {
-  if (!online.value) return { icon: CloudOff, text: 'Offline — data tersimpan di HP ini' }
+  if (!online.value) return { icon: CloudOff, text: 'Offline: data tersimpan di perangkat ini' }
   if (user.value?.demo) return null
   if (needLogin.value) return { icon: CloudUpload, text: 'Data belum terkirim.', login: true }
   if (pending.value.sales) return { icon: CloudUpload, text: `${pending.value.sales} transaksi belum terkirim` }

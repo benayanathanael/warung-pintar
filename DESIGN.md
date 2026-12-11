@@ -26,7 +26,7 @@ Idea:        Warung Pintar memberi tahu kapan renteng habis, sebelum habis.
 Metaphor:    renteng sachet yang digantung di depan warung.
 Signature:   di hero, renteng bergoyang mengikuti pointer; sachet yang diketuk sobek dan jatuh,
              stok berkurang, label berubah. Di bagian "cara kerja", scroll menyobek sachet satu
-             per satu, lalu saran "Beli 20 sebelum Sabtu" muncul dan renteng terisi lagi.
+             per satu, lalu saran "Beli 6 sebelum Sabtu" muncul dan renteng terisi lagi.
 Emotion:     akrab dan hidup: "itu warungku".
 Motion verb: gantung, goyang, sobek. Benda berayun dari titik gantung, lalu lepas dengan sentakan.
 Screenshot:  dinding oranye penuh renteng, satu sachet sedang jatuh, judul besar di bawah.
@@ -63,8 +63,8 @@ Screenshot:  dinding oranye penuh renteng, satu sachet sedang jatuh, judul besar
              SEBELUM HABIS.             Masuk ↓
 
 2 Cerita     ┌ renteng besar (lengket) ┐  1 Catat ...
-             │ ▯ stok 10 → 3           │  2 Hitung ...
-             │ label Aman → Segera     │  3 Saran: Beli 20 sebelum Sabtu
+             │ ▯ stok 8 → 2           │  2 Hitung ...
+             │ label Aman → Segera     │  3 Saran: Beli 6 sebelum Sabtu
              └─────────────────────────┘
 
 3 Daftar     Tanpa sinyal ............ penjelasan
@@ -81,14 +81,25 @@ Screenshot:  dinding oranye penuh renteng, satu sachet sedang jatuh, judul besar
 - Pindah halaman: isi baru berayun masuk dari atas (0,35 dtk). Masuk dari halaman depan:
   tirai renteng turun lalu terangkat.
 - Kasir: kartu berayun saat diketuk, foto terbang ke keranjang, angka total bergulir.
-  Selesai: isi keranjang sobek dan jatuh.
+  Selesai: struk keluar, lalu sobek dan jatuh.
 - Stok: "meter renteng" per barang, satu sachet = satu hari stok tersisa (maks 7).
 - Dasbor: angka naik dari nol saat dibuka.
+
+Di laptop (tujuan utama lomba, kategori web):
+
+- Menu samping adalah satu renteng: yang aktif kuning, semuanya berayun tiap pindah halaman.
+- Kasir: barang digantung di tali, keranjang adalah struk yang keluar dari printer. Pintasan: `/`
+  mencari, Enter menambah hasil teratas, Ctrl+Enter menyelesaikan.
+- Stok: rak renteng di atas, panjangnya = sisa hari (paling banyak 4), klik untuk ke sarannya.
+- Dasbor: kartu angka digantung, barang terlaris jadi renteng sepanjang jumlah lakunya.
 
 ### Interaksi per peran
 
 - Tombol utama: isian mengalir dari sisi pointer. Sentuh: tekan menyusut 0,97.
 - Sachet: goyang mengikuti pointer, sobek saat diketuk atau Enter.
+- Renteng bisa ditarik lalu dilepas; scroll cepat ikut menggoyangnya.
+- Selesai di Kasir: struk keluar, lalu sobek dan jatuh.
+- Antarbagian: tepi sobekan bergerigi. Angka stok di cerita menjadi poster.
 - Tautan navigasi: garis bawah tergambar.
 - Gerak diam: renteng terus bergoyang pelan (angin), berhenti saat di luar layar dan saat
   reduced motion.
@@ -102,7 +113,10 @@ besar (diganti daftar indeks), sachet menggantikan ikon fitur.
 ### Keputusan setelah QA
 
 - Renteng terus bergoyang pelan (angin), jadi layar pertama tidak pernah benar-benar diam. Ini memang konsepnya.
-- Halaman adalah SPA: HTML dari server belum berisi `<h1>`/`<main>` dan alamat salah tetap HTTP 200 (rewrite Vercel). Halaman 404 tetap dirancang. Prerender ditunda.
+- `index.html` berisi kerangka statis hero, jadi teks terbaca sebelum JS siap. Teksnya dijaga sama
+  dengan `Masuk.vue` oleh `tests/shell.test.js`. Alamat salah dijawab `404.html` (status 404) di Vercel.
+- Panjang renteng di atas judul paling banyak 3 sachet dan ukurannya mengikuti tinggi layar, supaya
+  tombol demo tidak terpotong di laptop pendek (1366x650).
 - Belum ada `canonical` karena alamat produksi belum ada.
 
 ### Reduced motion

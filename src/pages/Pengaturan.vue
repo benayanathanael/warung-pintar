@@ -107,7 +107,7 @@ function keluarSekarang() {
     <dialog ref="keluarDialog" class="modal modal-bottom sm:modal-middle" aria-labelledby="keluar-judul">
       <div class="modal-box">
         <h2 id="keluar-judul" class="text-xl font-extrabold">Keluar sekarang?</h2>
-        <p class="py-2">{{ belumTerkirim }} data belum terkirim. Data tetap tersimpan di HP ini dan dikirim saat Anda masuk lagi.</p>
+        <p class="py-2">{{ belumTerkirim }} data belum terkirim. Data tetap tersimpan di perangkat ini dan dikirim saat Anda masuk lagi.</p>
         <div class="flex gap-2">
           <button class="btn btn-primary flex-1" @click="keluarSekarang">Keluar</button>
           <button class="btn flex-1" @click="keluarDialog.close()">Batal</button>
