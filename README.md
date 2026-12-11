@@ -21,6 +21,7 @@ Warung Pintar mencatat penjualan lewat kasir, lalu memakai catatan itu untuk mem
 | **Kasir** | Jual dengan klik foto barang, cari barang, bayar tunai atau QRIS, struk setelah transaksi |
 | **Stok** | Lihat barang yang segera habis atau mudah basi, saran beli beserta alasannya, catat barang masuk dan terbuang |
 | **Daftar Belanja** | Semua saran jadi satu daftar, siap dikirim ke WhatsApp |
+| **Transaksi** | Riwayat penjualan per hari, dengan detail barang, jumlah, harga, total, metode pembayaran, dan waktu |
 | **Dasbor** | Omzet 14 hari, barang terlaris, dan nilai barang terbuang |
 | **Atur** | Kelola barang dan foto, unduh laporan penjualan Excel/CSV |
 
@@ -40,7 +41,9 @@ Juga tersedia panduan singkat untuk pengguna baru, mode offline, dan pemasangan 
 |---|---|
 | ![Halaman kasir](docs/gambar/kasir.jpg) | ![Halaman stok](docs/gambar/stok.jpg) |
 
-![Halaman dasbor](docs/gambar/dasbor.jpg)
+| Transaksi | Dasbor |
+|---|---|
+| ![Halaman transaksi](docs/gambar/transaksi.jpg) | ![Halaman dasbor](docs/gambar/dasbor.jpg) |
 
 Konsep tampilannya **renteng**, untaian sachet yang tergantung di depan warung. Di halaman Stok, panjang renteng menunjukkan sisa hari stok. Alasan, palet, dan aturan gerak ada di [DESIGN.md](DESIGN.md). Animasi mengikuti pengaturan "kurangi gerakan" di perangkat.
 
@@ -119,7 +122,7 @@ Metodenya **exponential smoothing dengan pola mingguan**, model deret waktu klas
 
 | Lokasi | Isi |
 |---|---|
-| `src/pages/` | Halaman Masuk, Kasir, Stok, Dasbor, Atur, dan 404 |
+| `src/pages/` | Halaman Masuk, Kasir, Stok, Transaksi, Dasbor, Atur, dan 404 |
 | `src/components/` | Komponen tampilan, termasuk renteng, keranjang, dan struk |
 | `src/lib/forecast.js` | Prediksi dan uji akurasi |
 | `src/lib/stock.js`, `rows.js` | Hitung stok dan baris siap tampil |
