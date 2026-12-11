@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory, START_LOCATION } from 'vue-router'
 import { useAuth } from './composables/useAuth.js'
 import Kasir from './pages/Kasir.vue'
 import Stok from './pages/Stok.vue'
@@ -19,8 +19,12 @@ const router = createRouter({
 })
 
 // Hanya membaca data di HP, tidak menunggu jaringan.
-router.beforeEach((to) => {
-  if (!to.meta.public && !useAuth().user.value) return '/masuk'
+router.beforeEach((to, from) => {
+  const user = useAuth().user.value
+  if (!to.meta.public && !user) return '/masuk'
+  // pengunjung demo yang membuka alamat utama tetap melihat halaman depan; memuat ulang Kasir tidak
+  const dibukaBaru = from === START_LOCATION && performance.getEntriesByType('navigation')[0]?.type === 'navigate'
+  if (to.path === '/' && user?.demo && dibukaBaru) return '/masuk'
 })
 
 router.afterEach((to) => {
