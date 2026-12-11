@@ -67,7 +67,6 @@ const box = { left: 0, top: 0, w: 0, h: 0 }
 const last = new Map()
 let io
 let offWind = () => {}
-const clip = ref(null)
 
 function step(t) {
   if (!visible || !root.value) return
@@ -75,7 +74,7 @@ function step(t) {
   // angin diam: sekitar ±2 derajat
   const idle = Math.sin(t * 0.8 + props.phase) * 38 + Math.sin(t * 1.9 + props.phase * 2) * 14
   const dx = Math.abs(wind.x - (box.left + box.w / 2))
-  const top = box.top - scrollY
+  const top = box.top - wind.sy
   const push = dx < 140 && wind.y > top && wind.y < top + box.h ? gsap.utils.clamp(-500, 500, wind.vx * 9) * (1 - dx / 140) : 0
   // scroll cepat ikut menggoyang, arah tiap renteng berbeda
   const guncang = gsap.utils.clamp(-300, 300, wind.scroll * 6) * Math.sin(props.phase + 1)
@@ -91,7 +90,6 @@ function step(t) {
     theta = gsap.utils.clamp(-40, 40, theta + omega * dt)
   }
 
-  gsap.set(clip.value, { rotation: theta * 0.4 })
   let x = 0
   let y = 0
   let a = theta
@@ -141,28 +139,28 @@ function saring(e) {
   e.stopPropagation()
 }
 
-function measure() {
+function measure(r = root.value?.getBoundingClientRect()) {
   h = els.values().next().value?.offsetHeight ?? 0
-  const r = root.value?.getBoundingClientRect()
   if (r) Object.assign(box, { left: r.left + scrollX, top: r.top + scrollY, w: r.width, h: r.height })
 }
 
+const ukur = () => measure()
+
 onMounted(() => {
-  measure()
-  addEventListener('resize', measure)
+  ukur()
+  addEventListener('resize', ukur)
   if (reduced()) return
   offWind = useWind()
   // diukur ulang saat masuk layar: posisi bisa bergeser karena animasi masuk atau isi di atasnya
   io = new IntersectionObserver(([e]) => {
     visible = e.isIntersecting
-    root.value?.classList.toggle('is-hidup', visible)
-    if (visible) measure()
+    if (visible) measure(e.boundingClientRect)
   })
   io.observe(root.value)
   gsap.ticker.add(step)
 })
 onBeforeUnmount(() => {
-  removeEventListener('resize', measure)
+  removeEventListener('resize', ukur)
   gsap.ticker.remove(step)
   io?.disconnect()
   offWind()
@@ -171,7 +169,7 @@ onBeforeUnmount(() => {
 
 <template>
   <span ref="root" class="renteng" :class="`renteng--${size}`" :style="{ '--n': slots.length }" @pointerdown="pegang" @click.capture="saring" @dragstart.prevent>
-    <span ref="clip" class="renteng__clip" aria-hidden="true" />
+    <span class="renteng__clip" aria-hidden="true" />
     <span
       v-for="(s, i) in slots"
       :key="s.id"

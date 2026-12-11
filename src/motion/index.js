@@ -19,7 +19,8 @@ export function smoothScroll() {
   const raf = (t) => lenis.raf(t * 1000)
   lenis.on('scroll', ScrollTrigger.update)
   lenis.on('scroll', (l) => (wind.scroll = l.velocity))
-  gsap.ticker.add(raf)
+  // paling dulu: menggeser layar setelah renteng menulis transform memaksa hitung ulang gaya
+  gsap.ticker.add(raf, false, true)
   gsap.ticker.lagSmoothing(0)
   return () => {
     gsap.ticker.remove(raf)
@@ -128,13 +129,15 @@ export function initFill(root) {
 }
 
 // Pointer bersama untuk angin renteng: posisi dan kecepatan, dihaluskan di ticker.
-export const wind = { x: -1e4, y: -1e4, vx: 0, scroll: 0 }
+// `sy` = scrollY yang disimpan: membaca scrollY di ticker memaksa hitung ulang gaya sekali per renteng.
+export const wind = { x: -1e4, y: -1e4, vx: 0, scroll: 0, sy: 0 }
 let windOn = 0
 const onMove = (e) => {
   wind.vx = wind.vx * 0.6 + (e.clientX - wind.x) * 0.4
   wind.x = e.clientX
   wind.y = e.clientY
 }
+const onScroll = () => (wind.sy = scrollY)
 const decay = () => {
   const k = Math.pow(0.9, gsap.ticker.deltaRatio())
   wind.vx *= k
@@ -142,12 +145,15 @@ const decay = () => {
 }
 export function useWind() {
   if (windOn++ === 0) {
+    onScroll()
     addEventListener('pointermove', onMove, { passive: true })
+    addEventListener('scroll', onScroll, { passive: true })
     gsap.ticker.add(decay)
   }
   return () => {
     if (--windOn === 0) {
       removeEventListener('pointermove', onMove)
+      removeEventListener('scroll', onScroll)
       gsap.ticker.remove(decay)
     }
   }
