@@ -10,7 +10,7 @@ watch(src, () => (failed.value = false))
 
 <template>
   <img v-if="src && !failed" :src="src" alt="" class="bg-base-200 object-cover" @error="failed = true" />
-  <span v-else aria-hidden="true" class="flex items-center justify-center bg-orange-100 text-2xl font-extrabold text-secondary">
+  <span v-else aria-hidden="true" class="flex items-center justify-center bg-base-200 text-2xl font-extrabold text-primary">
     {{ product.name?.slice(0, 1).toUpperCase() }}
   </span>
 </template>

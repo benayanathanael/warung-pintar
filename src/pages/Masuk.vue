@@ -19,11 +19,11 @@ const error = ref('')
 
 // Harga sama dengan data demo (src/lib/demo.js).
 const ITEM = {
-  kopi: { key: 'kopi', name: 'Kopi sachet', short: 'Kopi', foil: '#3b2416', ink: '#fff', price: 'Rp2.000' },
-  teh: { key: 'teh', name: 'Teh celup', short: 'Teh', foil: '#166534', ink: '#fff', price: 'Rp7.000' },
-  mie: { key: 'mie', name: 'Mie instan goreng', short: 'Mie', foil: '#facc15', ink: '#1f1a17', price: 'Rp3.500' },
-  susu: { key: 'susu', name: 'Susu kotak', short: 'Susu', foil: '#1d4ed8', ink: '#fff', price: 'Rp6.500' },
-  roti: { key: 'roti-manis', name: 'Roti manis', short: 'Roti', foil: '#f5f5f4', ink: '#1f1a17', price: 'Rp3.000' },
+  kopi: { key: 'kopi', name: 'Kopi sachet', short: 'Kopi', foil: 'var(--c-accent)', ink: '#fff', price: 'Rp2.000' },
+  teh: { key: 'teh', name: 'Teh celup', short: 'Teh', foil: 'var(--c-daun)', ink: '#fff', price: 'Rp7.000' },
+  mie: { key: 'mie', name: 'Mie instan goreng', short: 'Mie', foil: 'var(--c-paper)', ink: 'var(--c-ink)', price: 'Rp3.500' },
+  susu: { key: 'susu', name: 'Susu kotak', short: 'Susu', foil: 'var(--c-accent)', ink: '#fff', price: 'Rp6.500' },
+  roti: { key: 'roti-manis', name: 'Roti manis', short: 'Roti', foil: 'var(--c-paper)', ink: 'var(--c-ink)', price: 'Rp3.000' },
 }
 // 5 pertama (yang tampil di HP) paling panjang 3 karena judul ada di bawahnya; sisanya boleh lebih
 const RAK = [
@@ -39,7 +39,7 @@ const RAK = [
 ]
 const rak = ref([])
 const status = ref('')
-// label kuning di ujung renteng: ajakan awal, lalu sisa stok setelah disobek
+// label merah di ujung renteng: ajakan awal, lalu sisa stok setelah disobek
 const tanda = ref({ i: 4, left: 1, teks: 'Sobek aku!' })
 
 function terjual(i, left) {
@@ -71,10 +71,10 @@ const HARI = [['Sen', 3], ['Sel', 3], ['Rab', 4], ['Kam', 3], ['Jum', 4], ['Sab'
 
 const BEDA = [
   // tiap baris menggantung satu bungkus di garisnya
-  [{ key: 'kopi', short: 'Offline', foil: '#3b2416', ink: '#fff', price: 'Tetap jalan' }, 'Tanpa sinyal', 'Semua data disimpan di perangkat ini dulu. Begitu sinyal kembali, data dikirim ke akun warung.'],
-  [{ key: 'teh', short: 'Akurat', foil: '#1d4ed8', ink: '#fff', price: '7 hari' }, 'Diukur, bukan ditebak', 'Tiap saran diuji ke penjualan 7 hari terakhir. Hasil ketepatannya tampil di halaman Stok.'],
-  [{ key: 'roti-tawar', short: 'Segar', foil: '#f5f5f4', ink: '#1f1a17', price: 'Maks 3 hari' }, 'Barang mudah basi', 'Roti dan gorengan diberi batas beli sesuai umur simpannya. Yang terbuang dicatat di Dasbor.'],
-  [{ key: 'telur', short: 'Belanja', foil: '#166534', ink: '#fff', price: 'WhatsApp' }, 'Belanja lewat WhatsApp', 'Daftar belanja disusun otomatis, lalu dibagikan lewat WhatsApp dengan satu ketukan.'],
+  [{ key: 'kopi', short: 'Offline', foil: 'var(--c-accent)', ink: '#fff', price: 'Tetap jalan' }, 'Tanpa sinyal', 'Semua data disimpan di perangkat ini dulu. Begitu sinyal kembali, data dikirim ke akun warung.'],
+  [{ key: 'teh', short: 'Akurat', foil: 'var(--c-paper)', ink: 'var(--c-ink)', price: '7 hari' }, 'Diukur, bukan ditebak', 'Tiap saran diuji ke penjualan 7 hari terakhir. Hasil ketepatannya tampil di halaman Stok.'],
+  [{ key: 'roti-tawar', short: 'Segar', foil: 'var(--c-daun)', ink: '#fff', price: 'Maks 3 hari' }, 'Barang mudah basi', 'Roti dan gorengan diberi batas beli sesuai umur simpannya. Yang terbuang dicatat di Dasbor.'],
+  [{ key: 'telur', short: 'Belanja', foil: 'var(--c-accent)', ink: '#fff', price: 'WhatsApp' }, 'Belanja lewat WhatsApp', 'Daftar belanja disusun otomatis, lalu dibagikan lewat WhatsApp dengan satu ketukan.'],
 ]
 
 async function masukKe(path, kerja) {
@@ -168,7 +168,7 @@ onBeforeUnmount(() => {
     <a class="skip-link" href="#main">Lewati ke isi</a>
 
     <!-- 1. Poster: dinding warung -->
-    <header ref="hero" class="relative grid min-h-svh grid-rows-[auto_1fr_auto] overflow-clip bg-[var(--c-field)] px-[var(--gutter)] pb-[var(--gutter)] text-white">
+    <header ref="hero" class="relative grid min-h-svh grid-rows-[auto_1fr_auto] overflow-clip bg-[var(--c-field)] px-[var(--gutter)] pb-[var(--gutter)] text-[var(--c-paper)]">
       <nav class="relative z-10 flex items-center justify-between gap-4 py-4" aria-label="Utama">
         <a href="/masuk" class="group flex items-center gap-2 py-1 font-extrabold whitespace-nowrap">
           <img src="/icons/icon.svg" alt="" width="36" height="36" class="size-9 origin-top rounded-lg ring-2 ring-white/40 transition-[rotate] duration-500 ease-[cubic-bezier(0.3,1.8,0.5,1)] group-hover:-rotate-6 group-focus-visible:-rotate-6" /> Warung Pintar
@@ -176,7 +176,7 @@ onBeforeUnmount(() => {
         <div class="flex items-center gap-3 text-sm font-semibold whitespace-nowrap sm:gap-5">
           <a href="#cara" class="draw hidden py-1 sm:inline">Cara kerja</a>
           <a v-if="supabase" href="#masuk" class="draw py-1">Masuk</a>
-          <button data-fill class="rounded-full bg-white px-4 max-sm:hidden py-2 text-[var(--c-field)] [--fill:var(--c-ink)]" :disabled="!!loading" @click="demo">
+          <button data-fill class="rounded-full bg-[var(--c-paper)] px-4 max-sm:hidden py-2 text-[1.05rem] font-extrabold text-[var(--c-field)] [--fill:var(--c-accent)]" :disabled="!!loading" @click="demo">
             <span class="fill" aria-hidden="true" />Coba demo
           </button>
         </div>
@@ -184,7 +184,7 @@ onBeforeUnmount(() => {
 
       <!-- tali dan renteng -->
       <div class="pointer-events-none absolute inset-x-0 top-[4.75rem] sm:top-[5.25rem]" aria-hidden="true">
-        <span data-tali class="block h-[3px] bg-[#3b2416]/70 shadow-[0_2px_2px_rgb(0_0_0/0.2)]" />
+        <span data-tali class="block h-[3px] bg-[var(--c-paper)]/45 shadow-[0_2px_2px_rgb(0_0_0/0.2)]" />
       </div>
       <ul class="rak relative z-[1] mt-1 flex justify-between gap-2 self-start sm:mt-2 lg:px-[2vw]" aria-label="Renteng contoh, pilih untuk menjual satu">
         <li v-for="([key, n], i) in RAK" :key="i" data-strip class="relative" :class="{ 'z-[2]': tanda.i === i, 'max-sm:hidden': i >= 5, 'max-lg:hidden': i >= 7 }">
@@ -200,7 +200,7 @@ onBeforeUnmount(() => {
       <div class="relative z-[2] grid gap-6 lg:grid-cols-12 lg:items-end">
         <div class="lg:col-span-7">
           <h1 class="display text-[length:var(--t-xl)] lg:-ml-[0.05em]" data-split="lines" data-intro>Tahu barang habis sebelum habis.</h1>
-          <p class="mt-5 max-w-2xl text-lg text-white">
+          <p class="mt-5 max-w-2xl text-lg">
             Kasir web untuk warung. Tiap jualan tercatat, lalu Warung Pintar memberi tahu barang apa yang perlu dibeli, berapa banyak,
             dan kapan.
           </p>
@@ -208,13 +208,13 @@ onBeforeUnmount(() => {
         <div class="flex flex-col gap-3 lg:col-span-5 lg:items-end lg:text-right" data-reveal data-intro data-delay="0.5">
           <button
             data-fill
-            class="min-h-14 cursor-pointer rounded-full bg-white px-8 text-xl font-extrabold text-[var(--c-field)] [--fill:var(--c-ink)] active:scale-[0.97]"
+            class="min-h-14 cursor-pointer rounded-full bg-[var(--c-accent)] px-8 text-xl font-extrabold text-white [--fill:var(--c-paper)] [--fill-ink:var(--c-ink)] active:scale-[0.97]"
             :disabled="!!loading"
             @click="demo"
           >
             <span class="fill" aria-hidden="true" />{{ loading === 'demo' ? 'Membuka…' : 'Coba demo' }}
           </button>
-          <p class="text-sm text-white">Tanpa daftar. Coba jual satu sachet di atas dulu.</p>
+          <p class="text-sm">Tanpa daftar. Coba jual satu sachet di atas dulu.</p>
           <p class="min-h-6 text-sm font-semibold" role="status">{{ status }}</p>
         </div>
       </div>
@@ -241,14 +241,14 @@ onBeforeUnmount(() => {
               <!-- satu sachet kecil = satu terjual; samar sampai bab Hitung -->
               <span v-for="([d, v], i) in HARI" :key="d" class="flex flex-1 flex-col items-center gap-1" :style="{ '--i': i }">
                 <span class="flex w-full flex-col items-center">
-                  <span v-for="n in v" :key="n" class="laku" :class="d === 'Sab' ? 'bg-[var(--c-field)]' : 'bg-[#3b2416]'" :style="{ '--n': v - n }" />
+                  <span v-for="n in v" :key="n" class="laku" :class="d === 'Sab' ? 'bg-[var(--c-accent)]' : 'bg-[var(--c-field)]'" :style="{ '--n': v - n }" />
                 </span>
                 <span class="text-[0.6rem] font-semibold text-[var(--c-muted)]">{{ d }}</span>
               </span>
             </div>
             <div class="grid text-center *:col-start-1 *:row-start-1">
               <p class="rounded-lg border-2 border-dashed border-[var(--c-line)] p-2 text-[var(--c-muted)]">{{ stok > 4 ? 'Belum perlu belanja' : 'Menghitung saran…' }}</p>
-              <p class="cap rounded-lg p-2 font-extrabold" :class="[{ 'is-on': bab >= 2 }, belanja ? 'bg-success text-white' : 'bg-[var(--c-accent)]']">
+              <p class="cap rounded-lg p-2 text-[1.05rem] font-extrabold text-white" :class="[{ 'is-on': bab >= 2 }, belanja ? 'bg-success' : 'bg-[var(--c-accent)]']">
                 {{ belanja ? 'Sudah belanja, stok +6' : 'Beli 6 sebelum Sabtu' }}
               </p>
             </div>
@@ -275,13 +275,13 @@ onBeforeUnmount(() => {
       </section>
 
       <!-- 3. Daftar: kenapa untuk warung -->
-      <section class="sobek-atas sobek-bawah relative z-[3] bg-[var(--c-ink)] px-[var(--gutter)] py-24 text-white lg:py-32" aria-labelledby="beda-judul">
+      <section class="sobek-atas sobek-bawah relative z-[3] bg-[var(--c-ink)] px-[var(--gutter)] py-24 text-[var(--c-paper)] lg:py-32" aria-labelledby="beda-judul">
         <h2 id="beda-judul" class="display max-w-4xl text-[length:var(--t-xl)]" data-split="lines">Dibuat untuk warung, bukan untuk kantor.</h2>
         <ul class="mt-14 border-t border-white/20">
           <li v-for="([bungkus, judul, isiBeda], i) in BEDA" :key="judul" class="grid grid-cols-[auto_1fr] gap-x-6 border-b border-white/20 lg:grid-cols-12" data-reveal>
             <span class="row-span-2 pb-5 lg:col-span-2 lg:row-span-1 lg:justify-self-center" aria-hidden="true"><Renteng :item="bungkus" :count="1" size="lg" :phase="i * 1.9" /></span>
             <h3 class="pt-7 text-[length:var(--t-l)] leading-tight font-extrabold tracking-tight lg:col-span-5 lg:self-center lg:py-7">{{ judul }}</h3>
-            <p class="max-w-xl pt-2 pb-7 text-lg text-white/75 lg:col-span-5 lg:self-center lg:py-7">{{ isiBeda }}</p>
+            <p class="max-w-xl pt-2 pb-7 text-lg opacity-80 lg:col-span-5 lg:self-center lg:py-7">{{ isiBeda }}</p>
           </li>
         </ul>
       </section>
@@ -292,7 +292,7 @@ onBeforeUnmount(() => {
           <h2 id="akun-judul" class="display text-[length:var(--t-mega)] lg:text-[6vw]" data-split="hang">Coba dulu, daftar nanti.</h2>
           <button
             data-fill
-            class="min-h-20 cursor-pointer rounded-full bg-[var(--c-field)] px-12 text-[length:var(--t-l)] font-extrabold text-white [--fill:var(--c-ink)] active:scale-[0.97]"
+            class="min-h-20 cursor-pointer rounded-full bg-[var(--c-accent)] px-12 text-[length:var(--t-l)] font-extrabold text-white [--fill:var(--c-ink)] active:scale-[0.97]"
             :disabled="!!loading"
             @click="demo"
           >
@@ -340,7 +340,7 @@ onBeforeUnmount(() => {
 
     <!-- tombol demo ikut selama hero dan penutup tidak terlihat -->
     <div class="fixed right-[var(--gutter)] bottom-[var(--gutter)] z-20 transition-[translate,visibility] duration-500 ease-[cubic-bezier(0.3,1.4,0.5,1)]" :class="ikut ? '' : 'invisible translate-y-[200%]'">
-      <button data-fill class="cursor-pointer rounded-full bg-[var(--c-field)] px-6 py-3 font-extrabold text-white shadow-xl ring-2 ring-white/80 [--fill:var(--c-ink)]" :disabled="!!loading" @click="demo">
+      <button data-fill class="cursor-pointer rounded-full bg-[var(--c-accent)] px-6 py-3 text-lg font-extrabold text-white shadow-xl ring-2 ring-white/80 [--fill:var(--c-ink)]" :disabled="!!loading" @click="demo">
         <span class="fill" aria-hidden="true" />Coba demo
       </button>
     </div>
@@ -372,7 +372,7 @@ onBeforeUnmount(() => {
   mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--z)) 100% repeat-x;
 }
 .angka { font-size: 4.5rem; line-height: 0.75; transform-origin: 0 0; animation: membal 0.5s cubic-bezier(0.3, 1.8, 0.5, 1); }
-.angka.is-kritis { color: var(--c-field); }
+.angka.is-kritis { color: var(--c-accent); }
 @keyframes membal { from { rotate: -8deg; scale: 1 0.8; } }
 @media (min-width: 1024px) {
   .angka { font-size: min(44svh, 24vw); }
@@ -394,8 +394,8 @@ onBeforeUnmount(() => {
 /* label di ujung renteng hero */
 .tanda {
   position: absolute; left: 50%; top: calc(1.5rem + var(--sisa) * var(--h) + 0.5rem); z-index: 3; translate: -50% 0; rotate: -5deg;
-  padding: 0.3rem 0.6rem; border-radius: 0.4rem; background: var(--c-accent); color: var(--c-ink);
-  font-size: 0.85rem; font-weight: 800; white-space: nowrap; pointer-events: none; box-shadow: 0 3px 8px rgb(0 0 0 / 0.25);
+  padding: 0.3rem 0.6rem; border-radius: 0.4rem; background: var(--c-accent); color: #fff;
+  font-size: 1.05rem; font-weight: 800; white-space: nowrap; pointer-events: none; box-shadow: 0 3px 8px rgb(0 0 0 / 0.25);
   animation: muncul 0.5s cubic-bezier(0.3, 1.8, 0.5, 1);
 }
 @keyframes muncul { from { scale: 0.3; rotate: 12deg; } }

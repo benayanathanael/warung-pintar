@@ -28,7 +28,7 @@ const view = computed(() => {
   }
 })
 // terlaris: panjang renteng = banyaknya yang laku, paling panjang 5 sachet
-const FOIL = [['#c2410c', '#fff'], ['#3b2416', '#fff'], ['#facc15', '#1f1a17'], ['#1d4ed8', '#fff'], ['#166534', '#fff']]
+const FOIL = [['var(--c-accent)', '#fff'], ['var(--c-field)', '#fff'], ['var(--c-paper)', 'var(--c-ink)'], ['var(--c-accent)', '#fff'], ['var(--c-daun)', '#fff']]
 const terlaris = computed(() =>
   (view.value?.top ?? []).map((t, i) => ({
     ...t,
@@ -52,12 +52,12 @@ const terbuang = useRolling(computed(() => view.value?.waste.qty ?? 0), 0)
 <template>
   <div v-if="view" class="grid gap-4 lg:grid-cols-3">
     <div class="gantung flex"><span class="renteng__clip" style="--clip: 1rem" aria-hidden="true" />
-    <section data-tour="omzet" data-gantung class="kartu-angka gerigi bg-[var(--c-field)] text-white">
+    <section data-tour="omzet" data-gantung class="kartu-angka gerigi bg-[var(--c-field)] text-[var(--c-paper)]">
       <span class="flex size-14 shrink-0 items-center justify-center rounded-full bg-current/15">
         <Banknote class="size-7" aria-hidden="true" />
       </span>
       <div>
-        <h2 class="text-sm font-semibold">Omzet hari ini</h2>
+        <h2 class="text-[1.05rem] font-bold">Omzet hari ini</h2>
         <p class="tabular text-4xl font-extrabold">{{ rupiah(omzet) }}</p>
         <p v-if="view.today.changePct !== null" class="text-sm font-semibold">
           {{ view.today.changePct >= 0 ? 'naik' : 'turun' }} {{ Math.abs(view.today.changePct) }}% dari kemarin
@@ -67,24 +67,24 @@ const terbuang = useRolling(computed(() => view.value?.waste.qty ?? 0), 0)
     </div>
 
     <div class="gantung flex"><span class="renteng__clip" style="--clip: 1rem" aria-hidden="true" />
-    <section data-gantung class="kartu-angka gerigi bg-[var(--c-accent)]">
+    <section data-gantung class="kartu-angka gerigi bg-[var(--c-accent)] text-white">
       <span class="flex size-14 shrink-0 items-center justify-center rounded-full bg-current/15">
         <ReceiptText class="size-7" aria-hidden="true" />
       </span>
       <div>
-        <h2 class="text-sm font-semibold">Transaksi hari ini</h2>
+        <h2 class="text-[1.05rem] font-bold">Transaksi hari ini</h2>
         <p class="tabular text-4xl font-extrabold">{{ transaksi }}</p>
       </div>
     </section>
     </div>
 
     <div class="gantung flex"><span class="renteng__clip" style="--clip: 1rem" aria-hidden="true" />
-    <section data-tour="terbuang" data-gantung class="kartu-angka gerigi bg-[var(--c-ink)] text-white">
+    <section data-tour="terbuang" data-gantung class="kartu-angka gerigi bg-base-100">
       <span class="flex size-14 shrink-0 items-center justify-center rounded-full bg-current/15">
         <Trash2 class="size-7" aria-hidden="true" />
       </span>
       <div>
-        <h2 class="text-sm font-semibold">Terbuang 30 hari</h2>
+        <h2 class="text-[1.05rem] font-bold">Terbuang 30 hari</h2>
         <p class="tabular text-4xl font-extrabold">{{ terbuang }} barang</p>
         <p class="text-sm">±{{ rupiah(view.waste.value) }} (harga jual)</p>
       </div>
@@ -94,18 +94,18 @@ const terbuang = useRolling(computed(() => view.value?.waste.qty ?? 0), 0)
     <section class="panel p-4 lg:col-span-2">
       <h2 class="mb-3 font-bold">Omzet 14 hari</h2>
       <SalesChart v-if="view.series.some((d) => d.total)" :series="view.series" />
-      <p v-else class="text-base-content/70">Belum ada penjualan.</p>
+      <p v-else class="text-base-content/80">Belum ada penjualan.</p>
     </section>
 
     <section class="panel p-4">
       <h2 class="mb-3 font-bold">Terlaris 7 hari</h2>
-      <p v-if="!view.top.length" class="text-base-content/70">Belum ada penjualan.</p>
+      <p v-if="!view.top.length" class="text-base-content/80">Belum ada penjualan.</p>
       <ol class="relative flex justify-between pt-2">
         <li v-for="(p, i) in terlaris" :key="p.name" class="flex min-w-0 flex-1 flex-col items-center">
           <span class="sr-only">{{ p.name }} terjual {{ p.qty }}</span>
           <Renteng :key="p.panjang" :item="p.item" :count="p.panjang" size="md" :phase="i * 1.7" aria-hidden="true" />
         </li>
-        <span class="absolute -inset-x-4 top-2 h-[3px] bg-[#3b2416]/60" aria-hidden="true" />
+        <span class="absolute -inset-x-4 top-2 h-[3px] bg-[var(--c-ink)]/50" aria-hidden="true" />
       </ol>
     </section>
   </div>

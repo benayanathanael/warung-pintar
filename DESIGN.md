@@ -29,20 +29,19 @@ Signature:   di hero, renteng bergoyang mengikuti pointer; sachet yang diketuk s
              per satu, lalu saran "Beli 6 sebelum Sabtu" muncul dan renteng terisi lagi.
 Emotion:     akrab dan hidup: "itu warungku".
 Motion verb: gantung, goyang, sobek. Benda berayun dari titik gantung, lalu lepas dengan sentakan.
-Screenshot:  dinding oranye penuh renteng, satu sachet sedang jatuh, judul besar di bawah.
+Screenshot:  dinding hijau tua penuh renteng, satu sachet sedang jatuh, judul besar di bawah.
 ```
 
 ## Sistem visual
 
-- **Palet** (peran):
-  - `field` #C2410C, oranye terpal, latar hero dan tirai (kontras putih 5,2:1).
-  - `ink` #1F1A17, teks utama.
-  - `paper` #F7F5F3, latar bagian terang (sama dengan aplikasi).
-  - `muted` #6B625C, teks kedua (5,6:1 di paper).
-  - `line` rgb(31 26 23 / 0.14), garis tipis.
-  - `accent` #FACC15, kuning sachet; hanya untuk cap saran dan label "Segera habis".
-  - `curtain` #7C2D12, tirai pindah halaman.
-  - Warna foil sachet berasal dari produknya (kopi coklat, teh hijau, mie kuning, susu biru).
+- **Palet** (tiga warna pilihan tim, 11 Desember 2026):
+  - hijau #1C3B2D: `field` (hero, header, menu) sekaligus `ink` (teks). Krem di atasnya 9,8:1.
+  - krem #EEE5D2: `paper`, latar halaman dan teks di atas hijau.
+  - merah #EE3A24: `accent`, hanya untuk aksi utama, menu aktif, dan tanda bahaya. Kontras dengan
+    putih 4,0:1, jadi teks di atasnya harus besar dan tebal (minimal 18,7px, 700).
+  - Turunan: `daun` #2F6B4F, `pasir` #D9BE84 (label "Segera habis"), `muted` #4D6357, kartu
+    #FFFCF5, dan merah #D6301B untuk teks kecil (4,9:1).
+  - Foil sachet hanya memakai palet ini, bukan warna produknya.
 - **Huruf:** Plus Jakarta Sans (variabel 200 sampai 800), satu keluarga untuk semua. Alasannya
   tempat: huruf ini dibuat untuk identitas kota Jakarta oleh Tokotype, foundry Indonesia.
   Judul 800, tracking -0,045em, leading 0,9. Teks 18px, leading 1,5. Angka `tabular-nums`.

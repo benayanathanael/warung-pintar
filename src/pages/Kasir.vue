@@ -92,7 +92,7 @@ async function selesai() {
             class="flex flex-1 origin-top cursor-pointer text-left drop-shadow-md transition-[rotate,scale] duration-500 ease-[cubic-bezier(0.3,1.8,0.5,1)] hover:rotate-2 active:scale-95"
             @click="tambah(r.product, $event)"
           >
-            <span class="kartu gerigi relative flex w-full flex-col" :class="inCart.get(r.product.id) ? 'bg-[#fef3c7]' : 'bg-white'">
+            <span class="kartu gerigi relative flex w-full flex-col" :class="inCart.get(r.product.id) ? 'bg-[#f9d9cf]' : 'bg-base-100'">
             <ProductImage :product="r.product" class="aspect-4/3 w-full" />
             <span v-if="inCart.get(r.product.id)" class="badge badge-primary badge-lg absolute top-4 right-2 font-bold">
               {{ inCart.get(r.product.id) }}
@@ -100,10 +100,10 @@ async function selesai() {
             <span v-if="r.stock <= 0" class="badge badge-error absolute top-4 left-2">Habis</span>
             <span class="flex flex-1 flex-col gap-1 p-3 pb-5">
               <span class="line-clamp-2 leading-tight font-bold">{{ r.product.name }}</span>
-              <span class="text-sm text-base-content/60">Stok {{ r.stock }} {{ r.product.unit }}</span>
+              <span class="text-sm text-base-content/80">Stok {{ r.stock }} {{ r.product.unit }}</span>
               <span class="mt-auto flex items-center justify-between gap-2">
                 <span class="font-extrabold text-primary">{{ rupiah(r.product.price) }}</span>
-                <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-white" aria-hidden="true">
+                <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary text-white" aria-hidden="true">
                   <Plus class="size-5" />
                 </span>
               </span>
@@ -118,15 +118,15 @@ async function selesai() {
       <!-- mulut printer, keranjangnya adalah struk yang sedang dicetak -->
       <div class="relative z-[1] h-4 rounded-full bg-[var(--c-ink)] shadow-md" aria-hidden="true" />
       <div class="mx-2 -mt-2 drop-shadow-lg">
-        <CartPanel class="gerigi h-[calc(100dvh-var(--header)-4.5rem)] bg-white px-4 pt-8 pb-7" :products="products" @checkout="selesai" />
+        <CartPanel class="gerigi h-[calc(100dvh-var(--header)-4.5rem)] bg-base-100 px-4 pt-8 pb-7" :products="products" @checkout="selesai" />
       </div>
     </aside>
 
-    <div class="fixed inset-x-0 bottom-16 z-20 flex gap-2 bg-base-100 p-2 shadow-[0_-2px_12px_rgb(28_25_23/0.1)] lg:hidden">
+    <div class="fixed inset-x-0 bottom-16 z-20 flex gap-2 bg-base-100 p-2 shadow-[0_-2px_12px_rgb(28_59_45/0.12)] lg:hidden">
       <button data-cart-target class="btn btn-lg btn-square" aria-label="Lihat keranjang" :disabled="!count" @click="sheet.showModal()">
         <ShoppingCart class="size-6" />
       </button>
-      <button class="btn btn-primary btn-lg flex-1" :disabled="!count || busy" @click="selesai">
+      <button class="btn btn-secondary btn-lg flex-1 font-extrabold" :disabled="!count || busy" @click="selesai">
         Selesai · <span class="tabular">{{ rupiah(totalBergulir) }}</span>
       </button>
     </div>

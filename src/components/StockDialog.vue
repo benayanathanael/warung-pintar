@@ -51,7 +51,7 @@ async function simpan() {
   <dialog ref="dialog" class="modal modal-bottom sm:modal-middle" aria-labelledby="stok-judul">
     <div class="modal-box">
       <h2 id="stok-judul" class="text-xl font-extrabold">{{ teks.judul }}</h2>
-      <p class="text-base-content/70">{{ row?.product.name }} · stok {{ row?.stock }}</p>
+      <p class="text-base-content/80">{{ row?.product.name }} · stok {{ row?.stock }}</p>
 
       <div v-if="mode !== 'masuk'" role="group" aria-label="Jenis koreksi" class="join mt-3 w-full">
         <button type="button" class="btn join-item flex-1" :class="{ 'btn-primary': mode === 'hitung' }" :aria-pressed="mode === 'hitung'" @click="mode = 'hitung'">

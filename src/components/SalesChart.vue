@@ -15,8 +15,8 @@ const data = computed(() => ({
     {
       label: 'Omzet',
       data: props.series.map((d) => d.total),
-      borderColor: '#c2410c',
-      backgroundColor: 'rgb(194 65 12 / 0.12)',
+      borderColor: '#ee3a24',
+      backgroundColor: 'rgb(238 58 36 / 0.12)',
       fill: true,
       tension: 0.3,
     },

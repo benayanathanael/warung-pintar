@@ -21,8 +21,8 @@ const accuracy = computed(() => overallAccuracy(rows.value.map((r) => r.bt)))
 const list = computed(() => shoppingList(rows.value))
 
 const LABEL = {
-  kuning: { teks: 'Segera habis', badge: 'badge-warning', garis: 'border-warning', angka: 'text-amber-600' },
-  merah: { teks: 'Mudah basi', badge: 'badge-error', garis: 'border-error', angka: 'text-error' },
+  kuning: { teks: 'Segera habis', badge: 'badge-warning', garis: 'border-warning', angka: '' },
+  merah: { teks: 'Mudah basi', badge: 'badge-error', garis: 'border-secondary', angka: 'text-secondary' },
   hijau: { teks: 'Aman', badge: 'badge-success', garis: 'border-success', angka: 'text-success' },
 }
 const jumlah = computed(() => Object.fromEntries(Object.keys(LABEL).map((k) => [k, rows.value.filter((r) => r.f.label === k).length])))
@@ -34,7 +34,7 @@ function habis({ stock, f }) {
 }
 
 // rak (laptop): satu renteng per barang, satu sachet = satu hari stok, paling banyak 4
-const FOIL = { merah: ['#b91c1c', '#fff'], kuning: ['#facc15', '#1f1a17'], hijau: ['#166534', '#fff'] }
+const FOIL = { merah: ['var(--c-accent)', '#fff'], kuning: ['var(--c-pasir)', 'var(--c-ink)'], hijau: ['var(--c-field)', '#fff'] }
 const rak = computed(() =>
   rows.value.map((r) => {
     const [foil, ink] = FOIL[r.f.label]
@@ -55,7 +55,7 @@ const meleset = ({ bt }) =>
 <template>
   <div class="flex flex-col gap-4">
     <section v-if="rows.length" class="relative -mx-6 hidden h-[22.5rem] overflow-x-auto overflow-y-hidden px-6 lg:block" aria-label="Rak: sisa hari tiap barang">
-      <span class="absolute top-2 left-0 h-[3px] w-full bg-[#3b2416]/60" aria-hidden="true" />
+      <span class="absolute top-2 left-0 h-[3px] w-full bg-[var(--c-ink)]/50" aria-hidden="true" />
       <p class="display pointer-events-none absolute bottom-6 left-6 max-w-[30rem] text-3xl">Satu sachet, satu hari stok.<br />Yang pendek, belanja dulu.</p>
       <ul class="flex min-w-max justify-between gap-3 pt-2">
         <li v-for="({ r, hari, item }, i) in rak" :key="r.product.id">
@@ -103,17 +103,17 @@ const meleset = ({ bt }) =>
           <ProductImage :product="r.product" class="size-16 shrink-0 rounded-field" />
           <div class="min-w-0 flex-1">
             <h2 class="leading-tight font-bold">{{ r.product.name }}</h2>
-            <p class="text-sm text-base-content/70">Stok <strong class="text-base-content">{{ r.stock }}</strong> {{ r.product.unit }}</p>
+            <p class="text-sm text-base-content/80">Stok <strong class="text-base-content">{{ r.stock }}</strong> {{ r.product.unit }}</p>
           </div>
           <span class="badge font-semibold" :class="LABEL[r.f.label].badge">{{ LABEL[r.f.label].teks }}</span>
         </div>
         <div class="rounded-field bg-base-200 p-3">
           <p class="text-lg leading-snug font-extrabold">{{ r.advice.title }}</p>
-          <p class="text-sm text-base-content/70">{{ r.advice.reason }}</p>
+          <p class="text-sm text-base-content/80">{{ r.advice.reason }}</p>
         </div>
         <div class="flex items-center gap-3">
           <RentengMeter v-if="r.f.daysLeft !== null" :days="r.f.daysLeft" :label="r.f.label" />
-          <p class="text-sm text-base-content/70">{{ [habis(r), meleset(r)].filter(Boolean).join(' · ') }}</p>
+          <p class="text-sm text-base-content/80">{{ [habis(r), meleset(r)].filter(Boolean).join(' · ') }}</p>
         </div>
         <div class="mt-auto flex gap-2">
           <button class="btn flex-1" @click="dialog.open(r, 'masuk')">

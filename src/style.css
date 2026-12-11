@@ -8,25 +8,25 @@
   name: "warung";
   default: true;
   color-scheme: light;
-  --color-base-100: #ffffff;
-  --color-base-200: #f7f5f3;
-  --color-base-300: #e7e2de;
-  --color-base-content: #1f1a17;
-  --color-primary: #c2410c;
-  --color-primary-content: #ffffff;
-  --color-secondary: #7c2d12;
+  --color-base-100: #fffcf5;
+  --color-base-200: #eee5d2;
+  --color-base-300: #d9cdb3;
+  --color-base-content: #1c3b2d;
+  --color-primary: #1c3b2d;
+  --color-primary-content: #eee5d2;
+  --color-secondary: #ee3a24;
   --color-secondary-content: #ffffff;
-  --color-accent: #b45309;
+  --color-accent: #ee3a24;
   --color-accent-content: #ffffff;
-  --color-neutral: #292524;
-  --color-neutral-content: #ffffff;
-  --color-info: #1d4ed8;
+  --color-neutral: #1c3b2d;
+  --color-neutral-content: #eee5d2;
+  --color-info: #2f6b4f;
   --color-info-content: #ffffff;
-  --color-success: #15803d;
-  --color-success-content: #ffffff;
-  --color-warning: #facc15;
-  --color-warning-content: #422006;
-  --color-error: #b91c1c;
+  --color-success: #1c3b2d;
+  --color-success-content: #eee5d2;
+  --color-warning: #d9be84;
+  --color-warning-content: #1c3b2d;
+  --color-error: #d6301b; /* merah palet sedikit digelapkan: teks kecil butuh kontras 4,5:1 */
   --color-error-content: #ffffff;
   --radius-box: 1rem;
   --radius-field: 0.75rem;
@@ -54,7 +54,7 @@ body {
 @utility panel {
   background: var(--color-base-100);
   border-radius: var(--radius-box);
-  box-shadow: 0 1px 2px rgb(28 25 23 / 0.06), 0 4px 16px rgb(28 25 23 / 0.06);
+  box-shadow: 0 1px 2px rgb(28 59 45 / 0.08), 0 4px 16px rgb(28 59 45 / 0.08);
 }
 
 .driver-popover {
@@ -76,13 +76,16 @@ body {
 
 /* ===== Arah desain "renteng" (DESIGN.md) ===== */
 :root {
-  --c-field: #c2410c;
-  --c-ink: #1f1a17;
-  --c-paper: #f7f5f3;
-  --c-muted: #6b625c;
-  --c-line: rgb(31 26 23 / 0.14);
-  --c-accent: #facc15;
-  --c-curtain: #7c2d12;
+  --c-field: #1c3b2d;
+  --c-ink: #1c3b2d;
+  --c-paper: #eee5d2;
+  --c-muted: #4d6357;
+  --c-line: rgb(28 59 45 / 0.2);
+  --c-accent: #ee3a24;
+  --c-curtain: #ee3a24;
+  /* turunan palet */
+  --c-daun: #2f6b4f;
+  --c-pasir: #d9be84;
   --t-mega: clamp(3rem, 0.6rem + 10.5vw, 11.5rem);
   --t-xl: clamp(2.25rem, 1.2rem + 4.4vw, 5.5rem);
   --t-l: clamp(1.5rem, 1.1rem + 1.7vw, 2.75rem);
@@ -117,7 +120,11 @@ body {
 /* ruang untuk ekor huruf g/p: baris ditambah, jarak antarbaris dikembalikan di pembungkus mask */
 .split-line { padding-bottom: 0.22em; }
 .split-line-mask { margin-bottom: -0.22em; }
-[data-sonner-toaster] { font-family: inherit !important; }
+[data-sonner-toaster] {
+  font-family: inherit !important;
+  --success-bg: #eee5d2 !important; --success-border: #eee5d2 !important; --success-text: #1c3b2d !important;
+  --error-bg: #d6301b !important; --error-border: #d6301b !important; --error-text: #fff !important;
+}
 
 /* Lenis */
 html.lenis, html.lenis body { height: auto; }
@@ -132,10 +139,10 @@ html.lenis, html.lenis body { height: auto; }
 .renteng--xs { --w: 2.75rem; --h: 3.8rem; --clip: 1.2rem; }
 .renteng__clip {
   position: absolute; left: 50%; top: -0.4rem; width: 0.9rem; height: calc(var(--clip) + 0.7rem); margin-left: -0.45rem;
-  border-radius: 0.2rem; background: linear-gradient(90deg, #b9875a, #e2b98a 45%, #b9875a); box-shadow: 0 2px 3px rgb(0 0 0 / 0.25);
+  border-radius: 0.2rem; background: linear-gradient(90deg, #c3ac7c, #f4ecd9 45%, #c3ac7c); box-shadow: 0 2px 3px rgb(0 0 0 / 0.25);
   transform-origin: 50% 0; z-index: 2;
 }
-.renteng__clip::after { content: ''; position: absolute; inset: 40% 30% auto; height: 2px; background: rgb(60 30 10 / 0.5); }
+.renteng__clip::after { content: ''; position: absolute; inset: 40% 30% auto; height: 2px; background: rgb(28 59 45 / 0.5); }
 /* will-change: sachet bergoyang terus selama terlihat (ticker berhenti di luar layar) */
 .is-hidup .sachet { will-change: transform; }
 .sachet { display: block; position: absolute; left: 0; top: calc(var(--clip) + var(--i) * var(--h)); width: var(--w); height: var(--h); transform-origin: 50% 0; }
@@ -181,7 +188,7 @@ html.lenis, html.lenis body { height: auto; }
 }
 /* Benda yang digantung di tali: garis talinya menyambung ke tetangga */
 .gantung { position: relative; padding-top: 1.25rem; }
-.gantung::before { content: ''; position: absolute; top: 0.3rem; inset-inline: -0.5rem; height: 3px; background: rgb(59 36 22 / 0.5); }
+.gantung::before { content: ''; position: absolute; top: 0.3rem; inset-inline: -0.5rem; height: 3px; background: rgb(28 59 45 / 0.5); }
 
 /* Struk: kertas kasir dengan ujung sobekan */
 .struk {

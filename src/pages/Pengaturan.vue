@@ -74,13 +74,13 @@ function keluarSekarang() {
         <h2 class="font-bold">Barang ({{ products.length }})</h2>
         <button class="btn btn-primary" @click="form.open()"><Plus class="size-5" aria-hidden="true" /> Tambah</button>
       </div>
-      <p v-if="!products.length" class="text-base-content/70">Belum ada barang.</p>
+      <p v-if="!products.length" class="text-base-content/80">Belum ada barang.</p>
       <ul class="grid gap-x-6 2xl:grid-cols-2">
         <li v-for="p in products" :key="p.id" class="flex items-center gap-3 border-b border-base-200 py-2">
           <ProductImage :product="p" class="size-14 shrink-0 rounded-field" />
           <span class="min-w-0 flex-1">
             <span class="block truncate font-semibold">{{ p.name }}</span>
-            <span class="text-sm text-base-content/70">{{ rupiah(p.price) }} / {{ p.unit }}</span>
+            <span class="text-sm text-base-content/80">{{ rupiah(p.price) }} / {{ p.unit }}</span>
           </span>
           <button class="btn btn-square" :aria-label="`Ubah ${p.name}`" @click="form.open(p)"><Pencil class="size-5" /></button>
           <button class="btn btn-square" :aria-label="`Hapus ${p.name}`" @click="tanyaHapus(p)"><Trash2 class="size-5" /></button>
@@ -98,7 +98,7 @@ function keluarSekarang() {
 
     <section class="panel p-4">
       <h2 class="font-bold">{{ user?.shopName }}</h2>
-      <p class="mb-2 text-sm text-base-content/70">{{ user?.demo ? 'Mode demo' : 'Akun warung' }}</p>
+      <p class="mb-2 text-sm text-base-content/80">{{ user?.demo ? 'Mode demo' : 'Akun warung' }}</p>
       <button class="btn mr-2" @click="panduan">Lihat panduan</button>
       <button class="btn" @click="keluar"><LogOut class="size-5" aria-hidden="true" /> Keluar</button>
     </section>
