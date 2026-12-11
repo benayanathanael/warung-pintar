@@ -27,7 +27,7 @@ const ringkas = new Intl.NumberFormat('id-ID', { notation: 'compact' })
 const options = {
   responsive: true,
   maintainAspectRatio: false,
-  animation: reduced() ? false : { duration: 1400, easing: 'easeOutQuart' },
+  animation: reduced() ? false : { duration: 800, easing: 'easeOutQuart' },
   font: { family: 'Plus Jakarta Sans Variable' },
   plugins: { tooltip: { callbacks: { label: (c) => rupiah(c.parsed.y) } } },
   scales: { y: { beginAtZero: true, ticks: { callback: (v) => ringkas.format(v) } } },

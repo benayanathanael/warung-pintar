@@ -2,7 +2,7 @@
 import { nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { ShoppingBasket, Package, ChartColumn, Settings } from '@lucide/vue'
-import { gsap, reduced } from '../motion/index.js'
+import { reduced } from '../motion/index.js'
 
 const menu = [
   { to: '/', label: 'Kasir', icon: ShoppingBasket },
@@ -11,12 +11,16 @@ const menu = [
   { to: '/pengaturan', label: 'Atur', icon: Settings },
 ]
 
-// di laptop, menu adalah satu renteng: tiap pindah halaman semuanya berayun dari jepitan
+// di laptop, menu adalah satu renteng: tiap pindah halaman semuanya berayun dari jepitan.
+// WAAPI, bukan GSAP: berjalan di compositor, jadi tidak tersendat selagi halaman baru dipasang.
+const REDAM = Array.from({ length: 31 }, (_, k) => (k === 30 ? 0 : Math.exp(-k / 7) * Math.cos((k / 30) * Math.PI * 6)))
 const route = useRoute()
 const strip = ref(null)
 function ayun() {
   if (reduced() || !matchMedia('(min-width: 1024px)').matches) return
-  gsap.fromTo(strip.value.querySelectorAll('a'), { rotation: (i) => -5 - i, x: (i) => 5 * i }, { rotation: 0, x: 0, duration: 1.8, stagger: 0.04, ease: 'elastic.out(1, 0.3)', transformOrigin: '50% 0%', overwrite: true })
+  strip.value.querySelectorAll('a').forEach((a, i) =>
+    a.animate({ transform: REDAM.map((s) => `translateX(${5 * i * s}px) rotate(${(-5 - i) * s}deg)`) }, { duration: 1600, delay: 40 * i }),
+  )
 }
 onMounted(ayun)
 watch(() => route.path, () => nextTick(ayun))
@@ -51,21 +55,22 @@ watch(() => route.path, () => nextTick(ayun))
 
 <style scoped>
 @media (min-width: 1024px) {
-  .sachet-menu { height: min(7.5rem, calc((100svh - 9.5rem) / 4)); filter: drop-shadow(0 3px 4px rgb(0 0 0 / 0.2)); color: var(--c-ink); }
+  .sachet-menu { height: min(7.5rem, calc((100svh - 9.5rem) / 4)); will-change: transform; color: var(--c-ink); }
   .sachet-menu__isi {
     --z: 0.45rem;
     position: relative; --kilau: 0.5; font-size: 1.05rem; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase;
-    background: linear-gradient(100deg, transparent 25%, rgb(255 255 255 / var(--kilau)) 42%, transparent 58%), var(--c-paper);
-    transition: background-color 0.25s;
-    mask:
-      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--z)) 51% repeat-x,
-      conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--z)) 51% repeat-x;
+    --warna: var(--c-paper);
+    background:
+      conic-gradient(from -45deg at bottom, #0000, var(--warna) 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--z)) var(--z) repeat-x,
+      conic-gradient(from 135deg at top, #0000, var(--warna) 1deg 89deg, #0000 90deg) top / calc(2 * var(--z)) var(--z) repeat-x,
+      linear-gradient(100deg, transparent 25%, rgb(255 255 255 / var(--kilau)) 42%, transparent 58%) 0 calc(var(--z) - 0.5px) / 100% calc(100% - 2 * var(--z) + 1px) no-repeat,
+      linear-gradient(var(--warna) 0 0) 0 calc(var(--z) - 0.5px) / 100% calc(100% - 2 * var(--z) + 1px) no-repeat;
   }
-  .sachet-menu__isi::before, .sachet-menu__isi::after { content: ''; position: absolute; inset-inline: 0; height: 0.85rem; background: repeating-linear-gradient(90deg, rgb(0 0 0 / 0.14) 0 1px, transparent 1px 4px); }
-  .sachet-menu__isi::before { top: 0; }
-  .sachet-menu__isi::after { bottom: 0; }
-  .sachet-menu:hover .sachet-menu__isi { background-color: #fff; }
-  .sachet-menu.is-aktif .sachet-menu__isi { --kilau: 0.12; background-color: var(--c-accent); }
+  .sachet-menu__isi::before, .sachet-menu__isi::after { content: ''; position: absolute; inset-inline: 0; height: 0.4rem; background: repeating-linear-gradient(90deg, rgb(0 0 0 / 0.14) 0 1px, transparent 1px 4px); }
+  .sachet-menu__isi::before { top: var(--z); }
+  .sachet-menu__isi::after { bottom: var(--z); }
+  .sachet-menu:hover .sachet-menu__isi { --warna: #fff; }
+  .sachet-menu.is-aktif .sachet-menu__isi { --kilau: 0.12; --warna: var(--c-accent); }
   .sachet-menu { rotate: 0deg; transform-origin: 50% 0; transition: rotate 0.5s cubic-bezier(0.3, 1.8, 0.5, 1); }
   .sachet-menu:hover { rotate: -3deg; }
 }

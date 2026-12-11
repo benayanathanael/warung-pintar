@@ -8,17 +8,17 @@ import AppNav from './components/AppNav.vue'
 import SyncStatus from './components/SyncStatus.vue'
 import { useAuth } from './composables/useAuth.js'
 import { uncover } from './motion/curtain.js'
-import { gsap, reduced } from './motion/index.js'
+import { reduced } from './motion/index.js'
 
 const route = useRoute()
 // tirai dari halaman depan terangkat setelah halaman baru terpasang
 useRouter().afterEach(() => nextTick(uncover))
 
-// isi halaman baru terurai dari atas, seperti renteng yang dibuka gulungannya.
-// clip-path, bukan transform, supaya bar bawah (fixed) dan keranjang (sticky) tidak ikut bergeser.
+// isi halaman baru muncul perlahan. Opacity lewat WAAPI: berjalan di compositor, jadi tetap mulus saat halaman
+// baru sedang dipasang, dan tidak menggeser bar bawah (fixed) atau keranjang (sticky).
 function masuk(el, done) {
   if (reduced()) return done()
-  gsap.fromTo(el, { clipPath: 'inset(0% 0% 100% 0%)', autoAlpha: 0.4 }, { clipPath: 'inset(0% 0% 0% 0%)', autoAlpha: 1, duration: 0.45, ease: 'power3.out', clearProps: 'clipPath,opacity,visibility', onComplete: done })
+  el.animate({ opacity: [0, 1] }, { duration: 260, easing: 'ease-out' }).onfinish = done
 }
 const { user, resetDemo } = useAuth()
 const header = ref(null)
