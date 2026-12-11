@@ -143,30 +143,30 @@ html.lenis, html.lenis body { height: auto; }
   transform-origin: 50% 0; z-index: 2;
 }
 .renteng__clip::after { content: ''; position: absolute; inset: 40% 30% auto; height: 2px; background: rgb(28 59 45 / 0.5); }
-/* will-change: sachet bergoyang terus selama terlihat (ticker berhenti di luar layar) */
-.is-hidup .sachet { will-change: transform; }
+/* sachet bergoyang terus selama terlihat (ticker berhenti di luar layar) */
+@media (prefers-reduced-motion: no-preference) { .sachet { will-change: transform; } }
 .sachet { display: block; position: absolute; left: 0; top: calc(var(--clip) + var(--i) * var(--h)); width: var(--w); height: var(--h); transform-origin: 50% 0; }
 .sachet__body {
   --z: min(0.42rem, calc(var(--w) * 0.075));
   position: relative; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; gap: calc(var(--w) * 0.02);
   height: 100%; padding: calc(var(--z) + var(--w) * 0.07) 0.2rem calc(var(--z) + var(--w) * 0.06);
   color: var(--ink); text-align: center;
+  /* tepi gerigi dilukis sebagai latar, bukan mask atau clip-path: keduanya menambah satu gambar ulang GPU
+     per sachet di tiap frame selama renteng bergoyang */
   background:
-    linear-gradient(100deg, transparent 25%, rgb(255 255 255 / 0.32) 42%, transparent 58%),
-    linear-gradient(180deg, rgb(255 255 255 / 0.12), rgb(0 0 0 / 0.12)),
-    var(--foil);
-  /* tepi gerigi atas dan bawah, seperti sachet yang disobek dari rentengnya */
-  mask:
-    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--z)) 51% repeat-x,
-    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--z)) 51% repeat-x;
+    conic-gradient(from -45deg at bottom, #0000, var(--foil) 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--z)) var(--z) repeat-x,
+    conic-gradient(from 135deg at top, #0000, var(--foil) 1deg 89deg, #0000 90deg) top / calc(2 * var(--z)) var(--z) repeat-x,
+    linear-gradient(100deg, transparent 25%, rgb(255 255 255 / 0.32) 42%, transparent 58%) 0 calc(var(--z) - 0.5px) / 100% calc(100% - 2 * var(--z) + 1px) no-repeat,
+    linear-gradient(180deg, rgb(255 255 255 / 0.12), rgb(0 0 0 / 0.12)) 0 calc(var(--z) - 0.5px) / 100% calc(100% - 2 * var(--z) + 1px) no-repeat,
+    linear-gradient(var(--foil) 0 0) 0 calc(var(--z) - 0.5px) / 100% calc(100% - 2 * var(--z) + 1px) no-repeat;
 }
 /* segel bergaris di atas dan bawah */
 .sachet__body::before, .sachet__body::after {
-  content: ''; position: absolute; inset-inline: 0; height: calc(var(--z) + min(0.3rem, var(--w) * 0.05));
+  content: ''; position: absolute; inset-inline: 0; height: min(0.3rem, calc(var(--w) * 0.05));
   background: repeating-linear-gradient(90deg, rgb(0 0 0 / 0.18) 0 1px, transparent 1px 4px);
 }
-.sachet__body::before { top: 0; }
-.sachet__body::after { bottom: 0; }
+.sachet__body::before { top: var(--z); }
+.sachet__body::after { bottom: var(--z); }
 .sachet__name { font-size: max(0.5rem, calc(var(--w) * 0.14)); font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; line-height: 1; }
 .sachet__img { width: 66%; aspect-ratio: 1; align-self: center; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px rgb(255 255 255 / 0.7); }
 .sachet__price { font-size: max(0.5rem, calc(var(--w) * 0.13)); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
@@ -174,17 +174,15 @@ html.lenis, html.lenis body { height: auto; }
 /* Tepi sobekan antarbagian. Elemen semu terpisah: lebih ringan daripada mask di seluruh bagian. */
 .sobek-atas::before, .sobek-bawah::after {
   --z: 0.9rem;
-  content: ''; position: absolute; inset-inline: 0; height: var(--z); z-index: 2; background: var(--sobek, var(--c-ink)); pointer-events: none;
+  content: ''; position: absolute; inset-inline: 0; height: var(--z); z-index: 2; pointer-events: none;
 }
-.sobek-atas::before { bottom: calc(100% - 1px); clip-path: inset(1px 0 0); mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--z)) 100% repeat-x; }
-.sobek-bawah::after { top: calc(100% - 1px); clip-path: inset(0 0 1px); mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--z)) 100% repeat-x; }
+.sobek-atas::before { bottom: calc(100% - 1px); clip-path: inset(1px 0 0); background: conic-gradient(from 135deg at top, #0000, var(--sobek, var(--c-ink)) 1deg 89deg, #0000 90deg) top / calc(2 * var(--z)) 100% repeat-x; }
+.sobek-bawah::after { top: calc(100% - 1px); clip-path: inset(0 0 1px); background: conic-gradient(from -45deg at bottom, #0000, var(--sobek, var(--c-ink)) 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--z)) 100% repeat-x; }
 
 /* Tepi gerigi atas dan bawah, untuk apa pun yang berbentuk sachet */
 .gerigi {
   --z: 0.42rem;
-  mask:
-    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--z)) 51% repeat-x,
-    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--z)) 51% repeat-x;
+  clip-path: polygon(0% var(--z), 2.5% 0, 5% var(--z), 7.5% 0, 10% var(--z), 12.5% 0, 15% var(--z), 17.5% 0, 20% var(--z), 22.5% 0, 25% var(--z), 27.5% 0, 30% var(--z), 32.5% 0, 35% var(--z), 37.5% 0, 40% var(--z), 42.5% 0, 45% var(--z), 47.5% 0, 50% var(--z), 52.5% 0, 55% var(--z), 57.5% 0, 60% var(--z), 62.5% 0, 65% var(--z), 67.5% 0, 70% var(--z), 72.5% 0, 75% var(--z), 77.5% 0, 80% var(--z), 82.5% 0, 85% var(--z), 87.5% 0, 90% var(--z), 92.5% 0, 95% var(--z), 97.5% 0, 100% var(--z), 100% calc(100% - var(--z)), 97.5% 100%, 95% calc(100% - var(--z)), 92.5% 100%, 90% calc(100% - var(--z)), 87.5% 100%, 85% calc(100% - var(--z)), 82.5% 100%, 80% calc(100% - var(--z)), 77.5% 100%, 75% calc(100% - var(--z)), 72.5% 100%, 70% calc(100% - var(--z)), 67.5% 100%, 65% calc(100% - var(--z)), 62.5% 100%, 60% calc(100% - var(--z)), 57.5% 100%, 55% calc(100% - var(--z)), 52.5% 100%, 50% calc(100% - var(--z)), 47.5% 100%, 45% calc(100% - var(--z)), 42.5% 100%, 40% calc(100% - var(--z)), 37.5% 100%, 35% calc(100% - var(--z)), 32.5% 100%, 30% calc(100% - var(--z)), 27.5% 100%, 25% calc(100% - var(--z)), 22.5% 100%, 20% calc(100% - var(--z)), 17.5% 100%, 15% calc(100% - var(--z)), 12.5% 100%, 10% calc(100% - var(--z)), 7.5% 100%, 5% calc(100% - var(--z)), 2.5% 100%, 0% calc(100% - var(--z)));
 }
 /* Benda yang digantung di tali: garis talinya menyambung ke tetangga */
 .gantung { position: relative; padding-top: 1.25rem; }
@@ -194,19 +192,20 @@ html.lenis, html.lenis body { height: auto; }
 .struk {
   --z: 0.4rem;
   width: 17rem; padding: 1.5rem 1.25rem; background: #fff; color: var(--c-ink); font-variant-numeric: tabular-nums;
-  mask:
-    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--z)) 51% repeat-x,
-    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--z)) 51% repeat-x;
+  clip-path: polygon(0% var(--z), 3.13% 0, 6.25% var(--z), 9.38% 0, 12.5% var(--z), 15.63% 0, 18.75% var(--z), 21.88% 0, 25% var(--z), 28.13% 0, 31.25% var(--z), 34.38% 0, 37.5% var(--z), 40.63% 0, 43.75% var(--z), 46.88% 0, 50% var(--z), 53.13% 0, 56.25% var(--z), 59.38% 0, 62.5% var(--z), 65.63% 0, 68.75% var(--z), 71.88% 0, 75% var(--z), 78.13% 0, 81.25% var(--z), 84.38% 0, 87.5% var(--z), 90.63% 0, 93.75% var(--z), 96.88% 0, 100% var(--z), 100% calc(100% - var(--z)), 96.88% 100%, 93.75% calc(100% - var(--z)), 90.63% 100%, 87.5% calc(100% - var(--z)), 84.38% 100%, 81.25% calc(100% - var(--z)), 78.13% 100%, 75% calc(100% - var(--z)), 71.88% 100%, 68.75% calc(100% - var(--z)), 65.63% 100%, 62.5% calc(100% - var(--z)), 59.38% 100%, 56.25% calc(100% - var(--z)), 53.13% 100%, 50% calc(100% - var(--z)), 46.88% 100%, 43.75% calc(100% - var(--z)), 40.63% 100%, 37.5% calc(100% - var(--z)), 34.38% 100%, 31.25% calc(100% - var(--z)), 28.13% 100%, 25% calc(100% - var(--z)), 21.88% 100%, 18.75% calc(100% - var(--z)), 15.63% 100%, 12.5% calc(100% - var(--z)), 9.38% 100%, 6.25% calc(100% - var(--z)), 3.13% 100%, 0% calc(100% - var(--z)));
 }
 
 /* Tirai pindah halaman: untaian turun dari atas */
 #curtain { position: fixed; inset: 0; z-index: 90; display: flex; pointer-events: none; visibility: hidden; }
 .curtain__strip {
   --z: 0.9rem;
-  flex: 1; margin-bottom: calc(var(--z) * -1); background: var(--c-field);
-  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--z)) 100% repeat-x;
+  --warna: var(--c-field);
+  flex: 1; margin-bottom: calc(var(--z) * -1); will-change: transform;
+  background:
+    conic-gradient(from -45deg at bottom, #0000, var(--warna) 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--z)) var(--z) repeat-x,
+    linear-gradient(var(--warna) 0 0) top / 100% calc(100% - var(--z) + 1px) no-repeat;
 }
-.curtain__strip:nth-child(even) { background: var(--c-curtain); }
+.curtain__strip:nth-child(even) { --warna: var(--c-curtain); }
 
 /* Tombol utama: isian mengalir dari sisi pointer (JS), sentuh dan reduced motion pakai CSS */
 [data-fill] { position: relative; isolation: isolate; overflow: clip; transition: color 0.3s; }
@@ -236,7 +235,5 @@ html.lenis, html.lenis body { height: auto; }
 .meter-sachet {
   --z: 0.15rem;
   width: 0.7rem; height: 1rem;
-  mask:
-    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--z)) 51% repeat-x,
-    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--z)) 51% repeat-x;
+  clip-path: polygon(0% var(--z), 16.67% 0, 33.33% var(--z), 50% 0, 66.67% var(--z), 83.33% 0, 100% var(--z), 100% calc(100% - var(--z)), 83.33% 100%, 66.67% calc(100% - var(--z)), 50% 100%, 33.33% calc(100% - var(--z)), 16.67% 100%, 0% calc(100% - var(--z)));
 }

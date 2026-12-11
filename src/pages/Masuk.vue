@@ -368,8 +368,8 @@ onBeforeUnmount(() => {
 }
 .sobek-hero::before {
   --z: 0.9rem;
-  content: ''; position: absolute; inset: -1px 0 auto; height: var(--z); clip-path: inset(0 0 1px); z-index: 2; background: var(--c-field); pointer-events: none;
-  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--z)) 100% repeat-x;
+  content: ''; position: absolute; inset: -1px 0 auto; height: var(--z); clip-path: inset(0 0 1px); z-index: 2; pointer-events: none;
+  background: conic-gradient(from -45deg at bottom, #0000, var(--c-field) 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--z)) 100% repeat-x;
 }
 .angka { font-size: 4.5rem; line-height: 0.75; transform-origin: 0 0; animation: membal 0.5s cubic-bezier(0.3, 1.8, 0.5, 1); }
 .angka.is-kritis { color: var(--c-accent); }
@@ -402,9 +402,7 @@ onBeforeUnmount(() => {
 .laku {
   --z: 0.12rem;
   width: 85%; max-width: 1.4rem; height: 0.55rem; opacity: 0.12; transition: opacity 0.2s calc((var(--i) * 3 + var(--n)) * 30ms);
-  mask:
-    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--z)) 51% repeat-x,
-    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--z)) 51% repeat-x;
+  clip-path: polygon(0% var(--z), 16.67% 0, 33.33% var(--z), 50% 0, 66.67% var(--z), 83.33% 0, 100% var(--z), 100% calc(100% - var(--z)), 83.33% 100%, 66.67% calc(100% - var(--z)), 50% 100%, 33.33% calc(100% - var(--z)), 16.67% 100%, 0% calc(100% - var(--z)));
 }
 .is-on .laku { opacity: 1; }
 .cap { opacity: 0; scale: 1.6; rotate: -10deg; transition: opacity 0.2s, scale 0.45s cubic-bezier(0.3, 1.8, 0.5, 1), rotate 0.45s; }
