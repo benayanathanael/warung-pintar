@@ -1,3 +1,4 @@
+import { tr } from './i18n.js'
 /** Database di HP (IndexedDB). Satu database per akun, plus satu untuk demo. */
 import Dexie from 'dexie'
 import { CARA_BAYAR } from './format.js'
@@ -45,10 +46,10 @@ const isPrice = (n) => Number.isInteger(n) && n >= 0 && n <= 1_000_000_000
 const isQty = (n) => Number.isInteger(n) && Math.abs(n) <= MAX_QTY
 
 export async function addSale(items, payment) {
-  need(items.length > 0, 'Keranjang masih kosong')
-  need(Object.hasOwn(CARA_BAYAR, payment), 'Pilih cara bayar dulu')
+  need(items.length > 0, tr('Keranjang masih kosong'))
+  need(Object.hasOwn(CARA_BAYAR, payment), tr('Pilih cara bayar dulu'))
   const clean = items.map(({ product_id, name, price, qty }) => ({ product_id, name, price, qty }))
-  need(clean.every((i) => isQty(i.qty) && i.qty > 0 && isPrice(i.price)), 'Jumlah barang tidak valid')
+  need(clean.every((i) => isQty(i.qty) && i.qty > 0 && isPrice(i.price)), tr('Jumlah barang tidak valid'))
   const sale = { ...newRow(), items: clean, total: clean.reduce((s, i) => s + i.price * i.qty, 0), payment }
   await db.sales.add(sale)
   wrote()
@@ -58,21 +59,21 @@ export async function addSale(items, payment) {
 const ARAH = { awal: 1, masuk: 1, buang: -1, koreksi: 0 }
 
 export async function addMove(productId, qty, reason) {
-  need(reason in ARAH, 'Alasan tidak dikenal')
-  need(isQty(qty) && qty !== 0 && qty * ARAH[reason] >= 0, 'Jumlah tidak valid')
+  need(reason in ARAH, tr('Alasan tidak dikenal'))
+  need(isQty(qty) && qty !== 0 && qty * ARAH[reason] >= 0, tr('Jumlah tidak valid'))
   await db.stock_moves.add({ ...newRow(), product_id: productId, qty, reason })
   wrote()
 }
 
 export async function saveProduct(data, initialStock = 0) {
   const name = String(data.name ?? '').trim()
-  need(name, 'Nama barang wajib diisi')
-  need(name.length <= 80, 'Nama barang maksimal 80 huruf')
-  need(isPrice(data.price), 'Harga harus angka bulat, minimal 0')
-  need(isQty(initialStock) && initialStock >= 0, 'Stok awal tidak valid')
+  need(name, tr('Nama barang wajib diisi'))
+  need(name.length <= 80, tr('Nama barang maksimal 80 huruf'))
+  need(isPrice(data.price), tr('Harga harus angka bulat, minimal 0'))
+  need(isQty(initialStock) && initialStock >= 0, tr('Stok awal tidak valid'))
   const perishable = !!data.perishable
   if (perishable && data.shelf_life_days != null) {
-    need(isQty(data.shelf_life_days) && data.shelf_life_days >= 1, 'Umur simpan minimal 1 hari')
+    need(isQty(data.shelf_life_days) && data.shelf_life_days >= 1, tr('Umur simpan minimal 1 hari'))
   }
   const product = {
     id: data.id ?? crypto.randomUUID(),

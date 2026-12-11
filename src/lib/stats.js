@@ -1,3 +1,4 @@
+import { tr } from './i18n.js'
 import { addDays, dayKey } from './date.js'
 import { CARA_BAYAR } from './format.js'
 
@@ -29,7 +30,7 @@ export function filterSales(sales, { cari = '', dari, sampai }) {
   return sales.filter((s) => {
     const key = dayKey(s.created_at)
     if ((dari && key < dari) || (sampai && key > sampai)) return false
-    return [...s.items.map((i) => i.name), CARA_BAYAR[s.payment] ?? ''].some((t) => t.toLowerCase().includes(kata))
+    return [...s.items.map((i) => i.name), CARA_BAYAR[s.payment] ?? '', tr(CARA_BAYAR[s.payment] ?? '')].some((t) => t.toLowerCase().includes(kata))
   })
 }
 

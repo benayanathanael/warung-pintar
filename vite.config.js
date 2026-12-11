@@ -15,8 +15,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       workbox: { globPatterns: ['**/*.{js,css,html,png,jpg,svg,woff2}'], globIgnores: ['404.html', 'og.png'] },
       manifest: {
-        name: 'Warung Pintar',
-        short_name: 'Warung Pintar',
+        name: 'StockWise',
+        short_name: 'StockWise',
         description: 'Kasir web dan saran belanja stok untuk warung.',
         lang: 'id',
         theme_color: '#1c3b2d',

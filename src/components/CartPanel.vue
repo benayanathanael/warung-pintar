@@ -1,4 +1,5 @@
 <script setup>
+import { tr } from '../lib/i18n.js'
 import { Minus, Plus, ShoppingCart } from '@lucide/vue'
 import ProductImage from './ProductImage.vue'
 import { useCart } from '../composables/useCart.js'
@@ -12,11 +13,11 @@ const { items, total, count, busy, add, dec } = useCart()
 <template>
   <div class="flex flex-col gap-3">
     <h2 class="flex items-center justify-between text-xl font-extrabold">
-      Keranjang <span data-cart-target class="badge badge-neutral">{{ count }}</span>
+      {{ tr('Keranjang') }} <span data-cart-target class="badge badge-neutral">{{ count }}</span>
     </h2>
     <div v-if="!items.length" class="flex flex-1 flex-col items-center justify-center gap-2 py-6 text-center text-base-content/80">
       <ShoppingCart class="size-12 opacity-40" aria-hidden="true" />
-      <p>Pilih barang untuk menambahkannya.</p>
+      <p>{{ tr('Pilih barang untuk menambahkannya.') }}</p>
     </div>
     <ul v-auto-animate class="flex max-h-[45dvh] min-h-0 flex-col gap-3 overflow-y-auto lg:max-h-none" :class="{ 'flex-1': items.length }">
       <li v-for="i in items" :key="i.product_id" class="flex items-center gap-2">
@@ -25,21 +26,21 @@ const { items, total, count, busy, add, dec } = useCart()
           <span class="block truncate font-semibold">{{ i.name }}</span>
           <span class="text-sm font-bold text-primary">{{ rupiah(i.price * i.qty) }}</span>
         </span>
-        <button class="btn btn-square" :aria-label="`Kurangi ${i.name}`" @click="dec(i.product_id)">
+        <button class="btn btn-square" :aria-label="tr('Kurangi {nama}', { nama: i.name })" @click="dec(i.product_id)">
           <Minus class="size-5" />
         </button>
         <span class="w-7 text-center font-bold">{{ i.qty }}</span>
-        <button class="btn btn-square" :aria-label="`Tambah ${i.name}`" @click="add({ id: i.product_id, name: i.name, price: i.price })">
+        <button class="btn btn-square" :aria-label="tr('Tambah {nama}', { nama: i.name })" @click="add({ id: i.product_id, name: i.name, price: i.price })">
           <Plus class="size-5" />
         </button>
       </li>
     </ul>
     <div class="flex items-center justify-between border-t border-dashed border-base-300 pt-3">
-      <span class="font-semibold">Total</span>
+      <span class="font-semibold">{{ tr('Total') }}</span>
       <span class="tabular text-2xl font-extrabold">{{ rupiah(total) }}</span>
     </div>
     <button class="btn btn-secondary btn-lg w-full font-extrabold" aria-keyshortcuts="Control+Enter" :disabled="!items.length || busy" @click="$emit('checkout')">
-      Selesai
+      {{ tr('Selesai') }}
     </button>
   </div>
 </template>

@@ -1,3 +1,5 @@
+import { locale } from './i18n.js'
+import { tr } from './i18n.js'
 /**
  * Prediksi kebutuhan stok: exponential smoothing + pola mingguan.
  * Semua fungsi murni, jadi bisa dihitung di HP tanpa internet.
@@ -60,23 +62,23 @@ export function forecast({ series, stock, perishable, shelfLifeDays, today, hori
   }
 }
 
-const angka = (n) => n.toLocaleString('id-ID', { maximumFractionDigits: 1 })
+const angka = (n) => n.toLocaleString(locale(), { maximumFractionDigits: 1 })
 
 export function adviceText(f) {
-  let title = 'Stok cukup, belum perlu beli'
+  let title = tr('Stok cukup, belum perlu beli')
   if (f.buy > 0) {
     title =
       f.label === 'merah'
-        ? `Beli maks ${f.buy}, biasanya habis ±${Math.round(f.need)} dalam ${f.horizonDays} hari`
-        : `Disarankan beli ${f.buy} untuk ${f.horizonDays} hari ke depan`
+        ? tr('Beli maks {n}, biasanya habis ±{laku} dalam {hari} hari', { n: f.buy, laku: Math.round(f.need), hari: f.horizonDays })
+        : tr('Disarankan beli {n} untuk {hari} hari ke depan', { n: f.buy, hari: f.horizonDays })
   }
-  else if (f.outOfStock) title = 'Stok habis — belum ada data untuk saran'
+  else if (f.outOfStock) title = tr('Stok habis — belum ada data untuk saran')
   let reason
-  if (f.daysOfData === 0) reason = 'Belum ada data penjualan'
-  else if (f.daysOfData < 7) reason = `Perkiraan kasar — data baru ${f.daysOfData} hari`
+  if (f.daysOfData === 0) reason = tr('Belum ada data penjualan')
+  else if (f.daysOfData < 7) reason = tr('Perkiraan kasar — data baru {n} hari', { n: f.daysOfData })
   else {
-    reason = `Rata-rata laku ${angka(f.level)}/hari`
-    if (f.busyDay !== null) reason += ` · ${NAMA_HARI[f.busyDay]} lebih ramai`
+    reason = tr('Rata-rata laku {n}/hari', { n: angka(f.level) })
+    if (f.busyDay !== null) reason += ` · ${tr('{hari} lebih ramai', { hari: tr(NAMA_HARI[f.busyDay]) })}`
   }
   return { title, reason }
 }
@@ -102,4 +104,4 @@ export function overallAccuracy(results) {
   const error = sold.reduce((s, r) => s + r.absError, 0)
   const actual = sold.reduce((s, r) => s + r.actual, 0)
   return clamp(1 - error / actual, 0, 1)
-}
+} 

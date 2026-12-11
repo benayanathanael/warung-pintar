@@ -1,3 +1,6 @@
+import { bahasa } from './lib/i18n.js'
+import { tr } from './lib/i18n.js'
+import { watch } from 'vue'
 import { createRouter, createWebHistory, START_LOCATION } from 'vue-router'
 import { useAuth } from './composables/useAuth.js'
 import Kasir from './pages/Kasir.vue'
@@ -28,8 +31,10 @@ router.beforeEach((to, from) => {
   if (to.path === '/' && user?.demo && dibukaBaru) return '/masuk'
 })
 
-router.afterEach((to) => {
-  document.title = to.meta.title ? `${to.meta.title} · Warung Pintar` : 'Warung Pintar · Kasir dan saran stok untuk warung'
-})
+const judul = (to) => {
+  document.title = to.meta.title ? `${tr(to.meta.title)} · StockWise` : `StockWise · ${tr('Kasir dan saran stok untuk warung')}`
+}
+router.afterEach(judul)
+watch(bahasa, () => judul(router.currentRoute.value))
 
 export default router

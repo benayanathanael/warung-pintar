@@ -1,4 +1,5 @@
 <script setup>
+import { tr } from '../lib/i18n.js'
 import { computed } from 'vue'
 import { useOnline } from '@vueuse/core'
 import { CloudOff, CloudUpload } from '@lucide/vue'
@@ -15,11 +16,11 @@ const pending = useLive(async () => ({ sales: await count('sales'), other: (awai
 })
 
 const status = computed(() => {
-  if (!online.value) return { icon: CloudOff, text: 'Offline: data tersimpan di perangkat ini' }
+  if (!online.value) return { icon: CloudOff, text: tr('Offline: data tersimpan di perangkat ini') }
   if (user.value?.demo) return null
-  if (needLogin.value) return { icon: CloudUpload, text: 'Data belum terkirim.', login: true }
-  if (pending.value.sales) return { icon: CloudUpload, text: `${pending.value.sales} transaksi belum terkirim` }
-  if (pending.value.other) return { icon: CloudUpload, text: 'Perubahan belum terkirim' }
+  if (needLogin.value) return { icon: CloudUpload, text: tr('Data belum terkirim.'), login: true }
+  if (pending.value.sales) return { icon: CloudUpload, text: tr('{n} transaksi belum terkirim', { n: pending.value.sales }) }
+  if (pending.value.other) return { icon: CloudUpload, text: tr('Perubahan belum terkirim') }
   return null
 })
 </script>
@@ -27,6 +28,6 @@ const status = computed(() => {
 <template>
   <p v-if="status" role="status" class="flex items-center justify-center gap-2 bg-warning px-4 py-1 text-sm font-semibold text-warning-content">
     <component :is="status.icon" class="size-4" aria-hidden="true" /> {{ status.text }}
-    <RouterLink v-if="status.login" to="/masuk" class="underline">Masuk lagi</RouterLink>
+    <RouterLink v-if="status.login" to="/masuk" class="underline">{{ tr('Masuk lagi') }}</RouterLink>
   </p>
 </template>

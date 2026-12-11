@@ -1,4 +1,5 @@
 <script setup>
+import { tr } from '../lib/i18n.js'
 import { computed, nextTick, watch } from 'vue'
 import { useIntervalFn, useNow } from '@vueuse/core'
 import { Banknote, ReceiptText, Trash2 } from '@lucide/vue'
@@ -57,10 +58,10 @@ const terbuang = useRolling(computed(() => view.value?.waste.qty ?? 0), 0)
         <Banknote class="size-7" aria-hidden="true" />
       </span>
       <div>
-        <h2 class="text-[1.05rem] font-bold">Omzet hari ini</h2>
+        <h2 class="text-[1.05rem] font-bold">{{ tr('Omzet hari ini') }}</h2>
         <p class="tabular text-4xl font-extrabold">{{ rupiah(omzet) }}</p>
         <p v-if="view.today.changePct !== null" class="text-sm font-semibold">
-          {{ view.today.changePct >= 0 ? 'naik' : 'turun' }} {{ Math.abs(view.today.changePct) }}% dari kemarin
+          {{ tr('{arah} {n}% dari kemarin', { arah: tr(view.today.changePct >= 0 ? 'naik' : 'turun'), n: Math.abs(view.today.changePct) }) }}
         </p>
       </div>
     </section>
@@ -72,7 +73,7 @@ const terbuang = useRolling(computed(() => view.value?.waste.qty ?? 0), 0)
         <ReceiptText class="size-7" aria-hidden="true" />
       </span>
       <div>
-        <h2 class="text-[1.05rem] font-bold">Transaksi hari ini</h2>
+        <h2 class="text-[1.05rem] font-bold">{{ tr('Transaksi hari ini') }}</h2>
         <p class="tabular text-4xl font-extrabold">{{ transaksi }}</p>
       </div>
     </section>
@@ -84,25 +85,25 @@ const terbuang = useRolling(computed(() => view.value?.waste.qty ?? 0), 0)
         <Trash2 class="size-7" aria-hidden="true" />
       </span>
       <div>
-        <h2 class="text-[1.05rem] font-bold">Terbuang 30 hari</h2>
-        <p class="tabular text-4xl font-extrabold">{{ terbuang }} barang</p>
-        <p class="text-sm">±{{ rupiah(view.waste.value) }} (harga jual)</p>
+        <h2 class="text-[1.05rem] font-bold">{{ tr('Terbuang 30 hari') }}</h2>
+        <p class="tabular text-4xl font-extrabold">{{ tr('{n} barang', { n: terbuang }) }}</p>
+        <p class="text-sm">±{{ rupiah(view.waste.value) }} ({{ tr('harga jual') }})</p>
       </div>
     </section>
     </div>
 
     <section class="panel p-4 lg:col-span-2">
-      <h2 class="mb-3 font-bold">Omzet 14 hari</h2>
+      <h2 class="mb-3 font-bold">{{ tr('Omzet 14 hari') }}</h2>
       <SalesChart v-if="view.series.some((d) => d.total)" :series="view.series" />
-      <p v-else class="text-base-content/80">Belum ada penjualan.</p>
+      <p v-else class="text-base-content/80">{{ tr('Belum ada penjualan.') }}</p>
     </section>
 
     <section class="panel p-4">
-      <h2 class="mb-3 font-bold">Terlaris 7 hari</h2>
-      <p v-if="!view.top.length" class="text-base-content/80">Belum ada penjualan.</p>
+      <h2 class="mb-3 font-bold">{{ tr('Terlaris 7 hari') }}</h2>
+      <p v-if="!view.top.length" class="text-base-content/80">{{ tr('Belum ada penjualan.') }}</p>
       <ol class="relative flex justify-between pt-2">
         <li v-for="(p, i) in terlaris" :key="p.name" class="flex min-w-0 flex-1 flex-col items-center">
-          <span class="sr-only">{{ p.name }} terjual {{ p.qty }}</span>
+          <span class="sr-only">{{ tr('{nama} terjual {n}', { nama: p.name, n: p.qty }) }}</span>
           <Renteng :key="p.panjang" :item="p.item" :count="p.panjang" size="md" :phase="i * 1.7" aria-hidden="true" />
         </li>
         <span class="absolute -inset-x-4 top-2 h-[3px] bg-[var(--c-ink)]/50" aria-hidden="true" />

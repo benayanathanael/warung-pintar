@@ -1,4 +1,5 @@
 <script setup>
+import { tr } from '../lib/i18n.js'
 import { computed, ref } from 'vue'
 import { useEventListener } from '@vueuse/core'
 import { toast } from 'vue-sonner'
@@ -63,10 +64,10 @@ async function simpan(payment, kembalian) {
     if (!sale) return
     sheet.value?.close()
     if (!reduced()) struk.value = { id: sale.id, items: isi, total: sale.total, payment, kembalian }
-    toast.success(`Tersimpan · ${rupiah(sale.total)} · ${CARA_BAYAR[payment]}${kembalian ? ` · kembali ${rupiah(kembalian)}` : ''}`)
+    toast.success(`${tr('Tersimpan')} · ${rupiah(sale.total)} · ${tr(CARA_BAYAR[payment])}${kembalian ? ` · ${tr('kembali')} ${rupiah(kembalian)}` : ''}`)
   } catch (e) {
     console.error(e)
-    toast.error('Gagal menyimpan. Keranjang tetap ada, coba lagi.')
+    toast.error(tr('Gagal menyimpan. Keranjang tetap ada, coba lagi.'))
   }
 }
 </script>
@@ -74,11 +75,11 @@ async function simpan(payment, kembalian) {
 <template>
   <Teleport defer to="#header-tools">
     <div class="flex flex-col gap-2 px-4 pb-3 sm:flex-row sm:items-center">
-      <p class="tabular text-xl font-extrabold whitespace-nowrap sm:min-w-72" aria-hidden="true">Total {{ rupiah(total) }} · {{ count }} barang</p>
-      <p class="sr-only" aria-live="polite">Total {{ rupiah(total) }}, {{ count }} barang</p>
+      <p class="tabular text-xl font-extrabold whitespace-nowrap sm:min-w-72" aria-hidden="true">{{ tr('Total {total} · {n} barang', { total: rupiah(total), n: count }) }}</p>
+      <p class="sr-only" aria-live="polite">{{ tr('Total {total} · {n} barang', { total: rupiah(total), n: count }) }}</p>
       <label class="input w-full border-0 text-base-content">
         <Search class="size-5 opacity-60" aria-hidden="true" />
-        <input ref="kotakCari" v-model="cari" type="search" placeholder="Cari barang…" aria-label="Cari barang" aria-keyshortcuts="/" @keydown.enter.exact.prevent="tambahTeratas" />
+        <input ref="kotakCari" v-model="cari" type="search" :placeholder="tr('Cari barang…')" :aria-label="tr('Cari barang')" aria-keyshortcuts="/" @keydown.enter.exact.prevent="tambahTeratas" />
         <kbd class="kbd hidden lg:inline-flex" aria-hidden="true">/</kbd>
       </label>
     </div>
@@ -87,9 +88,9 @@ async function simpan(payment, kembalian) {
   <div class="pb-20 lg:grid lg:grid-cols-[1fr_22rem] lg:items-start lg:gap-6 lg:pb-0">
     <section>
       <p v-if="!rows.length" class="panel p-8 text-center">
-        Belum ada barang. <RouterLink to="/pengaturan" class="link link-primary">Tambah di menu Atur</RouterLink>.
+        {{ tr('Belum ada barang.') }} <RouterLink to="/pengaturan" class="link link-primary">{{ tr('Tambah di menu Atur') }}</RouterLink>.
       </p>
-      <p v-else-if="!shown.length" class="panel p-8 text-center">Barang "{{ cari }}" tidak ditemukan.</p>
+      <p v-else-if="!shown.length" class="panel p-8 text-center">{{ tr('Barang "{cari}" tidak ditemukan.', { cari }) }}</p>
       <ul data-tour="produk" class="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-x-4 gap-y-3 overflow-x-clip lg:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] lg:gap-y-5">
         <li v-for="r in shown" :key="r.product.id" class="gantung flex flex-col">
           <span class="renteng__clip" style="--clip: 1rem" aria-hidden="true" />
@@ -102,10 +103,10 @@ async function simpan(payment, kembalian) {
             <span v-if="inCart.get(r.product.id)" class="badge badge-primary badge-lg absolute top-4 right-2 font-bold">
               {{ inCart.get(r.product.id) }}
             </span>
-            <span v-if="r.stock <= 0" class="badge badge-error absolute top-4 left-2">Habis</span>
+            <span v-if="r.stock <= 0" class="badge badge-error absolute top-4 left-2">{{ tr('Habis') }}</span>
             <span class="flex flex-1 flex-col gap-1 p-3 pb-5">
               <span class="line-clamp-2 leading-tight font-bold">{{ r.product.name }}</span>
-              <span class="text-sm text-base-content/80">Stok {{ r.stock }} {{ r.product.unit }}</span>
+              <span class="text-sm text-base-content/80">{{ tr('Stok') }} {{ r.stock }} {{ r.product.unit }}</span>
               <span class="mt-auto flex items-center justify-between gap-2">
                 <span class="font-extrabold text-primary">{{ rupiah(r.product.price) }}</span>
                 <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary text-white" aria-hidden="true">
@@ -128,11 +129,11 @@ async function simpan(payment, kembalian) {
     </aside>
 
     <div class="fixed inset-x-0 bottom-16 z-20 flex gap-2 bg-base-100 p-2 shadow-[0_-2px_12px_rgb(28_59_45/0.12)] lg:hidden">
-      <button data-cart-target class="btn btn-lg btn-square" aria-label="Lihat keranjang" :disabled="!count" @click="sheet.showModal()">
+      <button data-cart-target class="btn btn-lg btn-square" :aria-label="tr('Lihat keranjang')" :disabled="!count" @click="sheet.showModal()">
         <ShoppingCart class="size-6" />
       </button>
       <button class="btn btn-secondary btn-lg flex-1 font-extrabold" :disabled="!count || busy" @click="selesai">
-        Selesai · <span class="tabular">{{ rupiah(total) }}</span>
+        {{ tr('Selesai') }} · <span class="tabular">{{ rupiah(total) }}</span>
       </button>
     </div>
 
@@ -140,10 +141,10 @@ async function simpan(payment, kembalian) {
 
     <BayarDialog ref="bayar" :total="total" @bayar="simpan" />
 
-    <dialog ref="sheet" class="modal modal-bottom lg:hidden" aria-label="Keranjang">
+    <dialog ref="sheet" class="modal modal-bottom lg:hidden" :aria-label="tr('Keranjang')">
       <div class="modal-box">
         <CartPanel :products="products" @checkout="selesai" />
-        <form method="dialog" class="mt-2"><button class="btn btn-ghost w-full">Tutup</button></form>
+        <form method="dialog" class="mt-2"><button class="btn btn-ghost w-full">{{ tr('Tutup') }}</button></form>
       </div>
     </dialog>
   </div>

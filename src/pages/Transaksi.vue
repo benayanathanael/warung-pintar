@@ -1,4 +1,5 @@
 <script setup>
+import { locale, tr } from '../lib/i18n.js'
 import { computed, reactive, ref } from 'vue'
 import { ChevronDown, Search, X } from '@lucide/vue'
 import PilihTanggal from '../components/PilihTanggal.vue'
@@ -21,9 +22,9 @@ const ketemu = computed(() => ({
 const tampil = ref(7) // hari
 const hari = computed(() => semua.value.slice(0, tampil.value))
 
-const tanggal = (d) => new Date(d).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
-const jam = (d) => new Date(d).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
-const bayar = (s) => CARA_BAYAR[s.payment] ?? 'Tidak tercatat' // transaksi sebelum ada pilihan bayar
+const tanggal = (d) => new Date(d).toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+const jam = (d) => new Date(d).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })
+const bayar = (s) => tr(CARA_BAYAR[s.payment] ?? 'Tidak tercatat') // transaksi sebelum ada pilihan bayar
 </script>
 
 <template>
@@ -32,27 +33,27 @@ const bayar = (s) => CARA_BAYAR[s.payment] ?? 'Tidak tercatat' // transaksi sebe
       <div class="flex flex-col gap-3 sm:flex-row">
         <label class="input w-full flex-1">
           <Search class="size-5 opacity-60" aria-hidden="true" />
-          <input v-model="filter.cari" type="search" class="cari" placeholder="Cari barang atau cara bayar…" aria-label="Cari transaksi" />
+          <input v-model="filter.cari" type="search" class="cari" :placeholder="tr('Cari barang atau cara bayar…')" :aria-label="tr('Cari transaksi')" />
         </label>
         <PilihTanggal v-model:dari="filter.dari" v-model:sampai="filter.sampai" />
       </div>
       <div class="flex items-center justify-between gap-3" :class="{ 'mt-4 border-t border-dashed border-base-300 pt-3': adaFilter }">
         <p class="tabular font-semibold" aria-live="polite">
-          <template v-if="adaFilter">{{ ketemu.jumlah }} transaksi · {{ rupiah(ketemu.total) }}</template>
+          <template v-if="adaFilter">{{ tr('{n} transaksi · {total}', { n: ketemu.jumlah, total: rupiah(ketemu.total) }) }}</template>
         </p>
-        <button v-if="adaFilter" class="btn btn-ghost -my-1 -mr-2 shrink-0" @click="hapusFilter"><X class="size-5" aria-hidden="true" /> Hapus filter</button>
+        <button v-if="adaFilter" class="btn btn-ghost -my-1 -mr-2 shrink-0" @click="hapusFilter"><X class="size-5" aria-hidden="true" /> {{ tr('Hapus filter') }}</button>
       </div>
     </div>
 
-    <p v-if="!semua.length && adaFilter" class="panel p-8 text-center">Tidak ada transaksi yang cocok.</p>
+    <p v-if="!semua.length && adaFilter" class="panel p-8 text-center">{{ tr('Tidak ada transaksi yang cocok.') }}</p>
     <p v-else-if="!semua.length" class="panel p-8 text-center">
-      Belum ada transaksi. <RouterLink to="/" class="link link-primary">Mulai jualan di Kasir</RouterLink>.
+      {{ tr('Belum ada transaksi.') }} <RouterLink to="/" class="link link-primary">{{ tr('Mulai jualan di Kasir') }}</RouterLink>.
     </p>
 
     <section v-for="h in hari" :key="h.key" :aria-labelledby="`hari-${h.key}`">
       <div class="mb-2 flex flex-wrap items-baseline justify-between gap-x-4">
-        <h2 :id="`hari-${h.key}`" class="text-xl font-extrabold">{{ h.key === dayKey(new Date()) ? 'Hari ini' : tanggal(h.key + 'T00:00') }}</h2>
-        <p class="tabular font-semibold">{{ h.sales.length }} transaksi · {{ rupiah(h.total) }}</p>
+        <h2 :id="`hari-${h.key}`" class="text-xl font-extrabold">{{ h.key === dayKey(new Date()) ? tr('Hari ini') : tanggal(h.key + 'T00:00') }}</h2>
+        <p class="tabular font-semibold">{{ tr('{n} transaksi · {total}', { n: h.sales.length, total: rupiah(h.total) }) }}</p>
       </div>
 
       <ul class="panel divide-y divide-base-300 overflow-hidden">
@@ -69,10 +70,10 @@ const bayar = (s) => CARA_BAYAR[s.payment] ?? 'Tidak tercatat' // transaksi sebe
               <table class="tabular w-full max-w-3xl text-sm lg:text-base">
                 <thead class="text-left">
                   <tr class="border-b border-base-300">
-                    <th scope="col" class="py-2 pr-3">Produk</th>
-                    <th scope="col" class="px-2 py-2 text-right">Jumlah</th>
-                    <th scope="col" class="px-2 py-2 text-right max-sm:pr-0">Harga</th>
-                    <th scope="col" class="py-2 pl-2 text-right max-sm:hidden">Subtotal</th>
+                    <th scope="col" class="py-2 pr-3">{{ tr('Produk') }}</th>
+                    <th scope="col" class="px-2 py-2 text-right">{{ tr('Jumlah') }}</th>
+                    <th scope="col" class="px-2 py-2 text-right max-sm:pr-0">{{ tr('Harga') }}</th>
+                    <th scope="col" class="py-2 pl-2 text-right max-sm:hidden">{{ tr('Subtotal') }}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -85,15 +86,15 @@ const bayar = (s) => CARA_BAYAR[s.payment] ?? 'Tidak tercatat' // transaksi sebe
                 </tbody>
                 <tfoot>
                   <tr class="border-t border-dashed border-base-content/40 text-lg font-extrabold">
-                    <th scope="row" colspan="2" class="py-2 text-left">Total</th>
+                    <th scope="row" colspan="2" class="py-2 text-left">{{ tr('Total') }}</th>
                     <td colspan="2" class="py-2 pl-2 text-right whitespace-nowrap">{{ rupiah(s.total) }}</td>
                   </tr>
                 </tfoot>
               </table>
               <dl class="mt-2 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-sm lg:text-base">
-                <dt class="text-base-content/80">Metode pembayaran</dt>
+                <dt class="text-base-content/80">{{ tr('Metode pembayaran') }}</dt>
                 <dd class="font-bold">{{ bayar(s) }}</dd>
-                <dt class="text-base-content/80">Waktu transaksi</dt>
+                <dt class="text-base-content/80">{{ tr('Waktu transaksi') }}</dt>
                 <dd class="font-bold">{{ tanggal(s.created_at) }}, {{ jam(s.created_at) }}</dd>
               </dl>
             </div>
@@ -102,7 +103,7 @@ const bayar = (s) => CARA_BAYAR[s.payment] ?? 'Tidak tercatat' // transaksi sebe
       </ul>
     </section>
 
-    <button v-if="semua.length > tampil" class="btn self-center" @click="tampil += 7">Tampilkan lebih lama</button>
+    <button v-if="semua.length > tampil" class="btn self-center" @click="tampil += 7">{{ tr('Tampilkan lebih lama') }}</button>
   </div>
 </template>
 

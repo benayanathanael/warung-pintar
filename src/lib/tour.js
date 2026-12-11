@@ -1,3 +1,4 @@
+import { tr } from './i18n.js'
 /** Panduan singkat untuk pengguna baru, berpindah halaman sendiri. */
 import { driver } from 'driver.js'
 import 'driver.js/dist/driver.css'
@@ -26,11 +27,11 @@ export async function startTour(router) {
   await buka(LANGKAH[0])
   const tour = driver({
     showProgress: true,
-    progressText: '{{current}} dari {{total}}',
-    nextBtnText: 'Lanjut',
-    doneBtnText: 'Selesai',
+    progressText: tr('{{current}} dari {{total}}'),
+    nextBtnText: tr('Lanjut'),
+    doneBtnText: tr('Selesai'),
     showButtons: ['next', 'close'],
-    steps: LANGKAH.map(({ element, title, description }) => ({ element, popover: { title, description } })),
+    steps: LANGKAH.map(({ element, title, description }) => ({ element, popover: { title: tr(title), description: tr(description) } })),
     async onNextClick() {
       const next = tour.getActiveIndex() + 1
       if (next >= LANGKAH.length) return tour.destroy()

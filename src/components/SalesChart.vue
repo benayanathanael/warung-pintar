@@ -1,4 +1,5 @@
 <script setup>
+import { locale, tr } from '../lib/i18n.js'
 import { computed } from 'vue'
 import { Line } from 'vue-chartjs'
 import { CategoryScale, Chart, Filler, LinearScale, LineElement, PointElement, Tooltip } from 'chart.js'
@@ -10,10 +11,10 @@ Chart.register(CategoryScale, LinearScale, PointElement, LineElement, Filler, To
 const props = defineProps({ series: { type: Array, required: true } })
 
 const data = computed(() => ({
-  labels: props.series.map((d) => d.date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })),
+  labels: props.series.map((d) => d.date.toLocaleDateString(locale(), { day: 'numeric', month: 'short' })),
   datasets: [
     {
-      label: 'Omzet',
+      label: tr('Omzet'),
       data: props.series.map((d) => d.total),
       borderColor: '#ee3a24',
       backgroundColor: 'rgb(238 58 36 / 0.12)',
@@ -23,7 +24,7 @@ const data = computed(() => ({
   ],
 }))
 
-const ringkas = new Intl.NumberFormat('id-ID', { notation: 'compact' })
+const ringkas = new Intl.NumberFormat(locale(), { notation: 'compact' })
 const options = {
   responsive: true,
   maintainAspectRatio: false,
@@ -36,6 +37,6 @@ const options = {
 
 <template>
   <div class="h-72 lg:h-96">
-    <Line :data="data" :options="options" aria-label="Grafik omzet 14 hari terakhir" />
+    <Line :data="data" :options="options" :aria-label="tr('Grafik omzet 14 hari terakhir')" />
   </div>
 </template>

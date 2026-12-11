@@ -1,3 +1,4 @@
+import { tr } from './i18n.js'
 import { dayKey } from './date.js'
 import { recent } from './stats.js'
 
@@ -13,7 +14,7 @@ const line = (cells) => cells.map(cell).join(';')
 /** CSV untuk Excel berbahasa Indonesia (pemisah ';', diawali BOM supaya UTF-8 terbaca). */
 export function salesCsv(sales, today, days) {
   const rows = recent(sales, today, days).sort((a, b) => a.created_at.localeCompare(b.created_at))
-  const lines = [line(['Tanggal', 'Jam', 'Produk', 'Jumlah', 'Harga', 'Subtotal'])]
+  const lines = [line(['Tanggal', 'Jam', 'Produk', 'Jumlah', 'Harga', 'Subtotal'].map((k) => tr(k)))]
   const perProduct = new Map()
   for (const s of rows) {
     const jam = new Date(s.created_at).toTimeString().slice(0, 5)
@@ -25,7 +26,7 @@ export function salesCsv(sales, today, days) {
       perProduct.set(i.product_id, sum)
     }
   }
-  lines.push('', line(['Ringkasan produk', 'Jumlah', 'Total']))
+  lines.push('', line(['Ringkasan produk', 'Jumlah', 'Total'].map((k) => tr(k))))
   for (const p of perProduct.values()) lines.push(line([p.name, p.qty, p.total]))
   return `﻿${lines.join('\r\n')}`
 }

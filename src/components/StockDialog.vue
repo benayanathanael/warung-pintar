@@ -1,4 +1,5 @@
 <script setup>
+import { tr } from '../lib/i18n.js'
 import { computed, ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { addMove } from '../lib/db.js'
@@ -21,9 +22,9 @@ defineExpose({
 const teks = computed(
   () =>
     ({
-      masuk: { judul: 'Barang masuk', label: 'Jumlah yang baru dibeli' },
-      hitung: { judul: 'Koreksi stok', label: 'Jumlah barang yang ada sekarang' },
-      buang: { judul: 'Buang barang', label: 'Jumlah yang dibuang' },
+      masuk: { judul: tr('Barang masuk'), label: tr('Jumlah yang baru dibeli') },
+      hitung: { judul: tr('Koreksi stok'), label: tr('Jumlah barang yang ada sekarang') },
+      buang: { judul: tr('Buang barang'), label: tr('Jumlah yang dibuang') },
     })[mode.value],
 )
 const valid = computed(() => Number.isInteger(qty.value) && qty.value >= (mode.value === 'hitung' ? 0 : 1))
@@ -37,10 +38,10 @@ async function simpan() {
     else if (mode.value === 'buang') await addMove(product.id, -qty.value, 'buang')
     else if (qty.value !== stock) await addMove(product.id, qty.value - stock, 'koreksi')
     dialog.value.close()
-    toast.success('Stok diperbarui')
+    toast.success(tr('Stok diperbarui'))
   } catch (e) {
     console.error(e)
-    toast.error('Gagal menyimpan stok')
+    toast.error(tr('Gagal menyimpan stok'))
   } finally {
     saving.value = false
   }
@@ -51,14 +52,14 @@ async function simpan() {
   <dialog ref="dialog" class="modal modal-bottom sm:modal-middle" aria-labelledby="stok-judul">
     <div class="modal-box">
       <h2 id="stok-judul" class="text-xl font-extrabold">{{ teks.judul }}</h2>
-      <p class="text-base-content/80">{{ row?.product.name }} · stok {{ row?.stock }}</p>
+      <p class="text-base-content/80">{{ row?.product.name }} · {{ tr('stok') }} {{ row?.stock }}</p>
 
-      <div v-if="mode !== 'masuk'" role="group" aria-label="Jenis koreksi" class="join mt-3 w-full">
+      <div v-if="mode !== 'masuk'" role="group" :aria-label="tr('Jenis koreksi')" class="join mt-3 w-full">
         <button type="button" class="btn join-item flex-1" :class="{ 'btn-primary': mode === 'hitung' }" :aria-pressed="mode === 'hitung'" @click="mode = 'hitung'">
-          Hitung ulang
+          {{ tr('Hitung ulang') }}
         </button>
         <button type="button" class="btn join-item flex-1" :class="{ 'btn-primary': mode === 'buang' }" :aria-pressed="mode === 'buang'" @click="mode = 'buang'">
-          Buang (basi/rusak)
+          {{ tr('Buang (basi/rusak)') }}
         </button>
       </div>
 
@@ -67,8 +68,8 @@ async function simpan() {
           <span class="font-semibold">{{ teks.label }}</span>
           <input v-model.number="qty" type="number" inputmode="numeric" step="1" min="0" class="input input-lg w-full" autofocus />
         </label>
-        <button class="btn btn-primary btn-lg" :disabled="!valid || saving">Simpan</button>
-        <button type="button" class="btn btn-ghost" @click="dialog.close()">Batal</button>
+        <button class="btn btn-primary btn-lg" :disabled="!valid || saving">{{ tr('Simpan') }}</button>
+        <button type="button" class="btn btn-ghost" @click="dialog.close()">{{ tr('Batal') }}</button>
       </form>
     </div>
   </dialog>

@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n.js'
 import { ref } from 'vue'
 import { db, onWrite, openShop } from '../lib/db.js'
 import { buildDemo } from '../lib/demo.js'
@@ -53,14 +54,14 @@ const resetDemo = async () => {
 }
 
 function pesan(error) {
-  if (error.name === 'AuthRetryableFetchError') return 'Tidak ada internet. Coba lagi saat sinyal ada.'
+  if (error.name === 'AuthRetryableFetchError') return tr('Tidak ada internet. Coba lagi saat sinyal ada.')
   const teks = {
-    invalid_credentials: 'Email atau kata sandi salah.',
-    email_not_confirmed: 'Email belum dikonfirmasi. Cek kotak masuk.',
-    user_already_exists: 'Email sudah terdaftar. Silakan masuk.',
-    weak_password: 'Kata sandi minimal 6 karakter.',
+    invalid_credentials: tr('Email atau kata sandi salah.'),
+    email_not_confirmed: tr('Email belum dikonfirmasi. Cek kotak masuk.'),
+    user_already_exists: tr('Email sudah terdaftar. Silakan masuk.'),
+    weak_password: tr('Kata sandi minimal 6 karakter.'),
   }
-  return teks[error.code] ?? 'Gagal. Coba lagi sebentar.'
+  return teks[error.code] ?? tr('Gagal. Coba lagi sebentar.')
 }
 
 const toShop = (account) => ({ id: account.id, shopName: account.user_metadata?.shop_name || 'Warung', demo: false })

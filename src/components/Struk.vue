@@ -1,4 +1,5 @@
 <script setup>
+import { tr } from '../lib/i18n.js'
 // Struk keluar dari bawah layar, lalu sobek dan jatuh. Hiasan saja: pesan resminya tetap toast.
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { gsap } from '../motion/index.js'
@@ -24,15 +25,15 @@ onBeforeUnmount(() => tl?.kill())
     <div class="pointer-events-none fixed inset-x-0 bottom-32 z-50 flex justify-center overflow-visible lg:right-6 lg:bottom-0 lg:left-auto" aria-hidden="true">
       <div class="drop-shadow-xl">
         <div ref="el" class="struk">
-          <p class="text-center font-extrabold">Lunas · {{ CARA_BAYAR[payment] }}</p>
+          <p class="text-center font-extrabold">{{ tr('Lunas') }} · {{ tr(CARA_BAYAR[payment]) }}</p>
           <ul class="my-3 border-y border-dashed border-[var(--c-line)] py-3 text-sm">
             <li v-for="i in items.slice(0, 5)" :key="i.product_id" class="flex justify-between gap-3">
               <span class="truncate">{{ i.qty }} × {{ i.name }}</span><span>{{ rupiah(i.qty * i.price) }}</span>
             </li>
-            <li v-if="items.length > 5">dan {{ items.length - 5 }} barang lain</li>
+            <li v-if="items.length > 5">{{ tr('dan {n} barang lain', { n: items.length - 5 }) }}</li>
           </ul>
-          <p class="flex justify-between text-lg font-extrabold"><span>Total</span><span>{{ rupiah(total) }}</span></p>
-          <p v-if="kembalian" class="flex justify-between text-sm font-semibold"><span>Kembali</span><span>{{ rupiah(kembalian) }}</span></p>
+          <p class="flex justify-between text-lg font-extrabold"><span>{{ tr('Total') }}</span><span>{{ rupiah(total) }}</span></p>
+          <p v-if="kembalian" class="flex justify-between text-sm font-semibold"><span>{{ tr('Kembali') }}</span><span>{{ rupiah(kembalian) }}</span></p>
         </div>
       </div>
     </div>
