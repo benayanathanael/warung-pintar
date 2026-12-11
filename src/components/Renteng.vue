@@ -6,12 +6,15 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { gsap, reduced, wind, useWind } from '../motion/index.js'
 
 const props = defineProps({
-  item: { type: Object, required: true }, // { key, name, short, foil, ink, price }
+  item: { type: Object, required: true }, // { key | img, short, foil, ink, price }
   count: { type: Number, required: true },
   size: { type: String, default: 'sm' },
   phase: { type: Number, default: 0 },
 })
 const emit = defineEmits(['tear'])
+
+// sachet terlalu banyak digeser = ditarik, bukan diketuk
+const TARIK = 8
 
 let uid = 0
 const slots = ref(Array.from({ length: props.count }, () => ({ id: uid++, gone: false, fresh: false })))
@@ -74,8 +77,19 @@ function step(t) {
   const dx = Math.abs(wind.x - (box.left + box.w / 2))
   const top = box.top - scrollY
   const push = dx < 140 && wind.y > top && wind.y < top + box.h ? gsap.utils.clamp(-500, 500, wind.vx * 9) * (1 - dx / 140) : 0
-  omega += (-22 * theta - 2.4 * omega + idle + push) * dt
-  theta = gsap.utils.clamp(-28, 28, theta + omega * dt)
+  // scroll cepat ikut menggoyang, arah tiap renteng berbeda
+  const guncang = gsap.utils.clamp(-300, 300, wind.scroll * 6) * Math.sin(props.phase + 1)
+  if (tarik) {
+    // ditarik: ujung bawah mengikuti jari; kecepatannya terbawa saat dilepas
+    const sudut = gsap.utils.clamp(-40, 40, (-Math.atan2(tarik.dx, box.h * 0.6) * 180) / Math.PI)
+    const geser = (sudut - theta) * Math.min(1, dt * 14)
+    omega = geser / Math.max(dt, 0.004)
+    theta += geser
+  } else {
+    // sudut positif membawa ujung bawah ke kiri, jadi dorongan pointer dibalik
+    omega += (-22 * theta - 2.4 * omega + idle - push + guncang) * dt
+    theta = gsap.utils.clamp(-40, 40, theta + omega * dt)
+  }
 
   gsap.set(clip.value, { rotation: theta * 0.4 })
   let x = 0
@@ -93,8 +107,38 @@ function step(t) {
     const rad = (a * Math.PI) / 180
     x -= Math.sin(rad) * h
     y += Math.cos(rad) * h
-    a += theta * 0.22
+    a += theta * 0.22 * Math.min(1, 4 / slots.value.length) // renteng panjang melengkung lebih halus
   })
+}
+
+let tarik = null
+let habisTarik = false
+function pegang(e) {
+  habisTarik = false
+  if (reduced()) return
+  const x0 = e.clientX
+  tarik = { dx: 0 }
+  root.value.classList.add('is-tarik')
+  const geser = (ev) => {
+    tarik.dx = ev.clientX - x0
+    if (Math.abs(tarik.dx) > TARIK) habisTarik = true
+  }
+  const lepas = () => {
+    tarik = null
+    root.value?.classList.remove('is-tarik')
+    removeEventListener('pointermove', geser)
+    removeEventListener('pointerup', lepas)
+    removeEventListener('pointercancel', lepas)
+  }
+  addEventListener('pointermove', geser)
+  addEventListener('pointerup', lepas)
+  addEventListener('pointercancel', lepas)
+}
+// klik setelah menarik tidak menyobek
+function saring(e) {
+  if (!habisTarik) return
+  habisTarik = false
+  e.stopPropagation()
 }
 
 function measure() {
@@ -111,6 +155,7 @@ onMounted(() => {
   // diukur ulang saat masuk layar: posisi bisa bergeser karena animasi masuk atau isi di atasnya
   io = new IntersectionObserver(([e]) => {
     visible = e.isIntersecting
+    root.value?.classList.toggle('is-hidup', visible)
     if (visible) measure()
   })
   io.observe(root.value)
@@ -125,7 +170,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <span ref="root" class="renteng" :class="`renteng--${size}`" :style="{ '--n': slots.length }">
+  <span ref="root" class="renteng" :class="`renteng--${size}`" :style="{ '--n': slots.length }" @pointerdown="pegang" @click.capture="saring" @dragstart.prevent>
     <span ref="clip" class="renteng__clip" aria-hidden="true" />
     <span
       v-for="(s, i) in slots"
@@ -137,7 +182,7 @@ onBeforeUnmount(() => {
     >
       <span class="sachet__body">
         <span class="sachet__name">{{ item.short }}</span>
-        <img :src="`/produk/${item.key}.jpg`" alt="" class="sachet__img" loading="lazy" decoding="async" />
+        <img v-if="item.img || item.key" :src="item.img || `/produk/${item.key}.jpg`" alt="" class="sachet__img" loading="lazy" decoding="async" />
         <span class="sachet__price">{{ item.price }}</span>
       </span>
     </span>

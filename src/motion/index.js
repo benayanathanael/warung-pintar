@@ -18,6 +18,7 @@ export function smoothScroll() {
   const lenis = new Lenis({ lerp: 0.1, anchors: true })
   const raf = (t) => lenis.raf(t * 1000)
   lenis.on('scroll', ScrollTrigger.update)
+  lenis.on('scroll', (l) => (wind.scroll = l.velocity))
   gsap.ticker.add(raf)
   gsap.ticker.lagSmoothing(0)
   return () => {
@@ -27,7 +28,7 @@ export function smoothScroll() {
   }
 }
 
-/** data-split="lines|words|chars", data-reveal="up|fade|clip", data-intro, data-delay. */
+/** data-split="lines|words|chars|hang" (hang: kata jatuh lalu berayun dari atas), data-reveal="up|fade|clip", data-intro, data-delay. */
 export function initReveals(root) {
   const intro = gsap.timeline({ paused: true })
   if (reduced()) return intro
@@ -36,13 +37,22 @@ export function initReveals(root) {
     const isIntro = el.hasAttribute('data-intro')
     const s = { done: false, requested: false, tween: null }
     SplitText.create(el, {
-      type: type === 'lines' ? 'lines' : `lines,${type}`,
-      mask: 'lines',
+      type: type === 'lines' ? 'lines' : type === 'hang' ? 'lines,words' : `lines,${type}`,
+      mask: type === 'hang' ? undefined : 'lines',
       autoSplit: true,
       linesClass: 'split-line',
       onSplit(self) {
         gsap.set(el, { visibility: 'visible' })
         if (s.done) return
+        if (type === 'hang') {
+          s.tween = gsap.from(self.words, {
+            y: -140, rotation: (i) => (i % 2 ? 22 : -22), autoAlpha: 0, transformOrigin: '50% -40%',
+            duration: 2, stagger: 0.12, ease: 'elastic.out(1, 0.4)',
+            onComplete: () => (s.done = true),
+            scrollTrigger: { trigger: el, start: 'top 80%', once: true },
+          })
+          return s.tween
+        }
         const targets = type === 'lines' ? self.lines : type === 'words' ? self.words : self.chars
         s.tween = gsap.from(targets, {
           yPercent: 115,
@@ -118,14 +128,18 @@ export function initFill(root) {
 }
 
 // Pointer bersama untuk angin renteng: posisi dan kecepatan, dihaluskan di ticker.
-export const wind = { x: -1e4, y: -1e4, vx: 0 }
+export const wind = { x: -1e4, y: -1e4, vx: 0, scroll: 0 }
 let windOn = 0
 const onMove = (e) => {
   wind.vx = wind.vx * 0.6 + (e.clientX - wind.x) * 0.4
   wind.x = e.clientX
   wind.y = e.clientY
 }
-const decay = () => (wind.vx *= Math.pow(0.9, gsap.ticker.deltaRatio()))
+const decay = () => {
+  const k = Math.pow(0.9, gsap.ticker.deltaRatio())
+  wind.vx *= k
+  wind.scroll *= k
+}
 export function useWind() {
   if (windOn++ === 0) {
     addEventListener('pointermove', onMove, { passive: true })

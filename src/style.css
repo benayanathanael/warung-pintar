@@ -39,7 +39,7 @@
 }
 
 @theme {
-  --font-sans: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans Variable", 'Jakarta Cadangan', system-ui, sans-serif;
 }
 
 html {
@@ -91,24 +91,33 @@ body {
 
 .display {
   font-weight: 800;
-  line-height: 0.9;
-  letter-spacing: -0.045em;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  word-spacing: 0.04em;
   text-wrap: balance;
 }
 .tabular { font-variant-numeric: tabular-nums; }
 ::selection { background: var(--c-ink); color: var(--c-paper); }
 :focus-visible { outline: 3px solid var(--c-accent); outline-offset: 3px; }
+/* kotak isian daisyUI sudah punya cincin fokus di labelnya */
+.input :focus-visible { outline: none; }
 
 .skip-link {
-  position: fixed; left: 1rem; top: 1rem; z-index: 100;
+  position: fixed; left: 50%; top: 1rem; z-index: 100;
   padding: 0.6em 1em; border-radius: 0.75rem; background: var(--c-ink); color: #fff;
-  translate: 0 -200%;
+  translate: -50% -200%;
 }
-.skip-link:focus-visible { translate: none; }
+.skip-link:focus-visible { translate: -50% 0; }
+
+/* pengganti sementara selama huruf dimuat, lebarnya disamakan supaya teks tidak melompat */
+@font-face { font-family: 'Jakarta Cadangan'; src: local('Roboto'), local('Arial'); size-adjust: 106%; }
 
 /* Sembunyi sebelum muncul, hanya bila gerak diizinkan dan JS jalan */
 .motion [data-split], .motion [data-reveal] { visibility: hidden; }
-.split-line { padding-bottom: 0.08em; margin-bottom: -0.08em; }
+/* ruang untuk ekor huruf g/p: baris ditambah, jarak antarbaris dikembalikan di pembungkus mask */
+.split-line { padding-bottom: 0.22em; }
+.split-line-mask { margin-bottom: -0.22em; }
+[data-sonner-toaster] { font-family: inherit !important; }
 
 /* Lenis */
 html.lenis, html.lenis body { height: auto; }
@@ -116,8 +125,11 @@ html.lenis, html.lenis body { height: auto; }
 
 /* Renteng: jepitan + sachet. Posisi diam murni CSS; ticker menambah ayunan lewat transform. */
 .renteng { --w: 4.5rem; --h: 5.75rem; --clip: 1.6rem; display: block; position: relative; width: var(--w); height: calc(var(--clip) + var(--n) * var(--h)); }
+.renteng.is-tarik { z-index: 5; }
+.renteng { touch-action: pan-y; user-select: none; }
+.renteng--md { --w: 3.1rem; --h: 4.2rem; --clip: 1.4rem; }
 .renteng--lg { --w: 6.5rem; --h: 8rem; --clip: 2rem; }
-.renteng--xs { --w: 3.4rem; --h: 4.3rem; --clip: 1.2rem; }
+.renteng--xs { --w: 2.75rem; --h: 3.8rem; --clip: 1.2rem; }
 .renteng__clip {
   position: absolute; left: 50%; top: -0.4rem; width: 0.9rem; height: calc(var(--clip) + 0.7rem); margin-left: -0.45rem;
   border-radius: 0.2rem; background: linear-gradient(90deg, #b9875a, #e2b98a 45%, #b9875a); box-shadow: 0 2px 3px rgb(0 0 0 / 0.25);
@@ -125,11 +137,12 @@ html.lenis, html.lenis body { height: auto; }
 }
 .renteng__clip::after { content: ''; position: absolute; inset: 40% 30% auto; height: 2px; background: rgb(60 30 10 / 0.5); }
 /* will-change: sachet bergoyang terus selama terlihat (ticker berhenti di luar layar) */
-.sachet { will-change: transform; display: block; position: absolute; left: 0; top: calc(var(--clip) + var(--i) * var(--h)); width: var(--w); height: var(--h); transform-origin: 50% 0; }
+.is-hidup .sachet { will-change: transform; }
+.sachet { display: block; position: absolute; left: 0; top: calc(var(--clip) + var(--i) * var(--h)); width: var(--w); height: var(--h); transform-origin: 50% 0; }
 .sachet__body {
-  --z: 0.42rem;
-  position: relative; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; gap: 0.15rem;
-  height: 100%; padding: calc(var(--z) + 0.35rem) 0.3rem calc(var(--z) + 0.3rem);
+  --z: min(0.42rem, calc(var(--w) * 0.075));
+  position: relative; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; gap: calc(var(--w) * 0.02);
+  height: 100%; padding: calc(var(--z) + var(--w) * 0.07) 0.2rem calc(var(--z) + var(--w) * 0.06);
   color: var(--ink); text-align: center;
   background:
     linear-gradient(100deg, transparent 25%, rgb(255 255 255 / 0.32) 42%, transparent 58%),
@@ -142,21 +155,49 @@ html.lenis, html.lenis body { height: auto; }
 }
 /* segel bergaris di atas dan bawah */
 .sachet__body::before, .sachet__body::after {
-  content: ''; position: absolute; inset-inline: 0; height: calc(var(--z) + 0.3rem);
+  content: ''; position: absolute; inset-inline: 0; height: calc(var(--z) + min(0.3rem, var(--w) * 0.05));
   background: repeating-linear-gradient(90deg, rgb(0 0 0 / 0.18) 0 1px, transparent 1px 4px);
 }
 .sachet__body::before { top: 0; }
 .sachet__body::after { bottom: 0; }
 .sachet__name { font-size: max(0.5rem, calc(var(--w) * 0.14)); font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; line-height: 1; }
-.sachet__img { width: 72%; aspect-ratio: 1; align-self: center; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px rgb(255 255 255 / 0.7); }
+.sachet__img { width: 66%; aspect-ratio: 1; align-self: center; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px rgb(255 255 255 / 0.7); }
 .sachet__price { font-size: max(0.5rem, calc(var(--w) * 0.13)); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+
+/* Tepi sobekan antarbagian. Elemen semu terpisah: lebih ringan daripada mask di seluruh bagian. */
+.sobek-atas::before, .sobek-bawah::after {
+  --z: 0.9rem;
+  content: ''; position: absolute; inset-inline: 0; height: var(--z); z-index: 2; background: var(--sobek, var(--c-ink)); pointer-events: none;
+}
+.sobek-atas::before { bottom: calc(100% - 1px); clip-path: inset(1px 0 0); mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--z)) 100% repeat-x; }
+.sobek-bawah::after { top: calc(100% - 1px); clip-path: inset(0 0 1px); mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--z)) 100% repeat-x; }
+
+/* Tepi gerigi atas dan bawah, untuk apa pun yang berbentuk sachet */
+.gerigi {
+  --z: 0.42rem;
+  mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--z)) 51% repeat-x,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--z)) 51% repeat-x;
+}
+/* Benda yang digantung di tali: garis talinya menyambung ke tetangga */
+.gantung { position: relative; padding-top: 1.25rem; }
+.gantung::before { content: ''; position: absolute; top: 0.3rem; inset-inline: -0.5rem; height: 3px; background: rgb(59 36 22 / 0.5); }
+
+/* Struk: kertas kasir dengan ujung sobekan */
+.struk {
+  --z: 0.4rem;
+  width: 17rem; padding: 1.5rem 1.25rem; background: #fff; color: var(--c-ink); font-variant-numeric: tabular-nums;
+  mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--z)) 51% repeat-x,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--z)) 51% repeat-x;
+}
 
 /* Tirai pindah halaman: untaian turun dari atas */
 #curtain { position: fixed; inset: 0; z-index: 90; display: flex; pointer-events: none; visibility: hidden; }
 .curtain__strip {
   --z: 0.9rem;
   flex: 1; margin-bottom: calc(var(--z) * -1); background: var(--c-field);
-  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--z)) 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--z)) 100% repeat-x;
 }
 .curtain__strip:nth-child(even) { background: var(--c-curtain); }
 
