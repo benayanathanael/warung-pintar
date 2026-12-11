@@ -1,1 +1,1 @@
-{ "rewrites": [{ "source": "/(masuk|stok|dasbor|pengaturan)", "destination": "/index.html" }] }
+{ "rewrites": [{ "source": "/(masuk|stok|transaksi|dasbor|pengaturan)", "destination": "/index.html" }] }

@@ -12,6 +12,7 @@ const router = createRouter({
     { path: '/masuk', component: Masuk, meta: { public: true } },
     { path: '/', component: Kasir, meta: { title: 'Kasir' } },
     { path: '/stok', component: Stok, meta: { title: 'Stok' } },
+    { path: '/transaksi', component: () => import('./pages/Transaksi.vue'), meta: { title: 'Transaksi' } },
     { path: '/dasbor', component: () => import('./pages/Dasbor.vue'), meta: { title: 'Dasbor' } },
     { path: '/pengaturan', component: Pengaturan, meta: { title: 'Atur' } },
     { path: '/:pathMatch(.*)*', component: () => import('./pages/Kosong.vue'), meta: { public: true, title: 'Tidak ditemukan' } },

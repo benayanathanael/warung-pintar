@@ -22,6 +22,20 @@ export function revenueSeries(sales, today, days = 14) {
   })
 }
 
+/** Transaksi per hari, yang terbaru di atas. */
+export function salesByDay(sales) {
+  const days = new Map()
+  const sorted = sales.filter((s) => !s.deleted).sort((a, b) => b.created_at.localeCompare(a.created_at))
+  for (const s of sorted) {
+    const key = dayKey(s.created_at)
+    const day = days.get(key) ?? { key, total: 0, sales: [] }
+    day.total += s.total
+    day.sales.push(s)
+    days.set(key, day)
+  }
+  return [...days.values()]
+}
+
 export function todaySummary(sales, today) {
   const [yesterday, now] = revenueSeries(sales, today, 2)
   return {

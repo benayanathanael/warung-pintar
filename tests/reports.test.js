@@ -1,7 +1,7 @@
 import { test, expect } from 'vitest'
 import { backtest, overallAccuracy } from '../src/lib/forecast.js'
 import { shoppingList, shoppingText, waUrl } from '../src/lib/shopping.js'
-import { todaySummary, topProducts, revenueSeries, wasteSummary } from '../src/lib/stats.js'
+import { todaySummary, topProducts, revenueSeries, wasteSummary, salesByDay } from '../src/lib/stats.js'
 import { salesCsv } from '../src/lib/csv.js'
 import { addDays } from '../src/lib/date.js'
 import { flat, today } from './helpers.js'
@@ -71,4 +71,13 @@ test('CSV menetralkan formula dan mengutip pemisah', () => {
   expect(csv.startsWith('﻿')).toBe(true)
   expect(csv).toContain(";'=1+1;")
   expect(csv).toContain('"a;b"')
+})
+
+test('transaksi dikelompokkan per hari, terbaru di atas, tanpa yang dihapus', () => {
+  const jual = (id, jam, total, deleted = false) => ({ id, created_at: new Date(`2026-12-${jam}`).toISOString(), total, deleted })
+  const hari = salesByDay([jual('a', '10T09:00', 1000), jual('c', '11T08:00', 2000), jual('b', '10T23:30', 500), jual('x', '11T09:00', 9000, true)])
+  expect(hari.map((h) => [h.key, h.total, h.sales.map((s) => s.id)])).toEqual([
+    ['2026-12-11', 2000, ['c']],
+    ['2026-12-10', 1500, ['b', 'a']],
+  ])
 })

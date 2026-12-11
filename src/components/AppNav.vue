@@ -1,12 +1,13 @@
 <script setup>
 import { nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { ShoppingBasket, Package, ChartColumn, Settings } from '@lucide/vue'
+import { ShoppingBasket, Package, ReceiptText, ChartColumn, Settings } from '@lucide/vue'
 import { reduced } from '../motion/index.js'
 
 const menu = [
   { to: '/', label: 'Kasir', icon: ShoppingBasket },
   { to: '/stok', label: 'Stok', icon: Package },
+  { to: '/transaksi', label: 'Transaksi', icon: ReceiptText },
   { to: '/dasbor', label: 'Dasbor', icon: ChartColumn },
   { to: '/pengaturan', label: 'Atur', icon: Settings },
 ]
@@ -41,11 +42,11 @@ watch(() => route.path, () => nextTick(ayun))
         v-for="m in menu"
         :key="m.to"
         :to="m.to"
-        class="sachet-menu flex min-h-16 flex-1 text-sm font-semibold text-base-content/80"
+        class="sachet-menu flex min-h-16 flex-1 text-xs font-semibold sm:text-sm text-base-content/80"
         exact-active-class="is-aktif !text-primary lg:!text-white"
       >
         <span class="sachet-menu__isi flex flex-1 flex-col items-center justify-center gap-1">
-          <component :is="m.icon" class="size-6 lg:size-9" aria-hidden="true" />
+          <component :is="m.icon" class="size-6 lg:size-[min(2.25rem,4.5svh)]" aria-hidden="true" />
           {{ m.label }}
         </span>
       </RouterLink>
@@ -55,7 +56,7 @@ watch(() => route.path, () => nextTick(ayun))
 
 <style scoped>
 @media (min-width: 1024px) {
-  .sachet-menu { height: min(7.5rem, calc((100svh - 9.5rem) / 4)); will-change: transform; color: var(--c-ink); }
+  .sachet-menu { height: min(7.5rem, calc((100svh - 9.5rem) / 5)); will-change: transform; color: var(--c-ink); }
   .sachet-menu__isi {
     --z: 0.45rem;
     position: relative; --kilau: 0.5; font-size: 1.05rem; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase;
