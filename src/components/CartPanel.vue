@@ -18,7 +18,7 @@ const totalBergulir = useRolling(total)
     </h2>
     <div v-if="!items.length" class="flex flex-1 flex-col items-center justify-center gap-2 py-6 text-center text-base-content/60">
       <ShoppingCart class="size-12 opacity-40" aria-hidden="true" />
-      <p>Ketuk barang untuk menambahkannya.</p>
+      <p>Pilih barang untuk menambahkannya.</p>
     </div>
     <ul v-auto-animate class="flex max-h-[45dvh] min-h-0 flex-col gap-3 overflow-y-auto lg:max-h-none" :class="{ 'flex-1': items.length }">
       <li v-for="i in items" :key="i.product_id" class="flex items-center gap-2">
@@ -40,6 +40,8 @@ const totalBergulir = useRolling(total)
       <span class="font-semibold">Total</span>
       <span class="tabular text-2xl font-extrabold">{{ rupiah(totalBergulir) }}</span>
     </div>
-    <button class="btn btn-primary btn-lg w-full" :disabled="!items.length || busy" @click="$emit('checkout')">Selesai</button>
+    <button class="btn btn-primary btn-lg w-full" aria-keyshortcuts="Control+Enter" :disabled="!items.length || busy" @click="$emit('checkout')">
+      Selesai <kbd class="kbd kbd-sm hidden border-white/40 bg-white/15 lg:inline-flex" aria-hidden="true">Ctrl Enter</kbd>
+    </button>
   </div>
 </template>
