@@ -1,4 +1,6 @@
 -- Jalankan sekali di Supabase: SQL Editor > New query > tempel > Run.
+-- Sudah pernah menjalankan versi lama? Cukup jalankan ini:
+--   alter table public.sales add column if not exists payment text check (payment in ('tunai', 'qris'));
 -- Setiap warung hanya bisa melihat dan mengubah datanya sendiri (Row Level Security).
 
 create table public.products (
@@ -21,6 +23,7 @@ create table public.sales (
   owner_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
   created_at timestamptz not null,
   total bigint not null check (total >= 0),
+  payment text check (payment in ('tunai', 'qris')),
   items jsonb not null check (jsonb_typeof(items) = 'array' and pg_column_size(items) <= 100000),
   updated_at timestamptz not null,
   deleted boolean not null default false,

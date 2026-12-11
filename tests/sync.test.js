@@ -56,7 +56,7 @@ test('push gagal: tetap synced=0', async () => {
 })
 
 test.each([null, 'orang-lain'])('sesi %s tidak cocok: tidak ada yang dikirim', async (userId) => {
-  await addSale([{ product_id: 'p', name: 'Roti', price: 5000, qty: 1 }])
+  await addSale([{ product_id: 'p', name: 'Roti', price: 5000, qty: 1 }], 'tunai')
   const client = fakeClient({ userId })
   expect(await syncOnce(db, client)).toEqual({ ok: false, reason: 'session' })
   expect(client.sent).toEqual([])

@@ -3,19 +3,21 @@ import { computed, ref } from 'vue'
 import { useEventListener } from '@vueuse/core'
 import { toast } from 'vue-sonner'
 import { Plus, Search, ShoppingCart } from '@lucide/vue'
+import BayarDialog from '../components/BayarDialog.vue'
 import CartPanel from '../components/CartPanel.vue'
 import ProductImage from '../components/ProductImage.vue'
 import Struk from '../components/Struk.vue'
 import { useCart } from '../composables/useCart.js'
 import { useStockRows } from '../composables/useStockRows.js'
-import { rupiah } from '../lib/format.js'
+import { CARA_BAYAR, rupiah } from '../lib/format.js'
 import { fly, reduced, swing } from '../motion/index.js'
 
 const rows = useStockRows()
 const { items, total, count, busy, add, checkout } = useCart()
 const cari = ref('')
 const sheet = ref(null)
-const struk = ref(null) // { id, items, total } selama struk beranimasi
+const bayar = ref(null)
+const struk = ref(null) // { id, items, total, payment } selama struk beranimasi
 
 // kartu berayun, fotonya terbang ke keranjang yang sedang tampil (panel laptop atau tombol HP)
 function tambah(product, e) {
@@ -34,7 +36,7 @@ const shown = computed(() =>
 const inCart = computed(() => new Map(items.value.map((i) => [i.product_id, i.qty])))
 const products = computed(() => new Map(rows.value.map((r) => [r.product.id, r.product])))
 
-// pintasan laptop: "/" mencari, Enter menambah hasil teratas, Ctrl+Enter menyelesaikan
+// pintasan laptop: "/" mencari, Enter menambah hasil teratas, Ctrl+Enter membayar
 const kotakCari = ref(null)
 function tambahTeratas() {
   if (!cari.value.trim() || !shown.value.length) return
@@ -49,14 +51,19 @@ useEventListener('keydown', (e) => {
   e.preventDefault()
 })
 
-async function selesai() {
+// tombol Selesai baru menanyakan cara bayar; transaksi disimpan setelah dipilih
+function selesai() {
+  if (count.value && !busy.value) bayar.value.open()
+}
+
+async function simpan(payment) {
   const isi = items.value.map((i) => ({ ...i })) // checkout mengosongkan keranjang
   try {
-    const sale = await checkout()
+    const sale = await checkout(payment)
     if (!sale) return
     sheet.value?.close()
-    if (!reduced()) struk.value = { id: sale.id, items: isi, total: sale.total }
-    toast.success(`Tersimpan · ${rupiah(sale.total)}`)
+    if (!reduced()) struk.value = { id: sale.id, items: isi, total: sale.total, payment }
+    toast.success(`Tersimpan · ${rupiah(sale.total)} · ${CARA_BAYAR[payment]}`)
   } catch (e) {
     console.error(e)
     toast.error('Gagal menyimpan. Keranjang tetap ada, coba lagi.')
@@ -129,7 +136,9 @@ async function selesai() {
       </button>
     </div>
 
-    <Struk v-if="struk" :key="struk.id" :items="struk.items" :total="struk.total" @done="struk = null" />
+    <Struk v-if="struk" :key="struk.id" :items="struk.items" :total="struk.total" :payment="struk.payment" @done="struk = null" />
+
+    <BayarDialog ref="bayar" :total="total" @bayar="simpan" />
 
     <dialog ref="sheet" class="modal modal-bottom lg:hidden" aria-label="Keranjang">
       <div class="modal-box">

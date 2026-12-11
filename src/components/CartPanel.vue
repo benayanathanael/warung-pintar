@@ -39,7 +39,7 @@ const { items, total, count, busy, add, dec } = useCart()
       <span class="tabular text-2xl font-extrabold">{{ rupiah(total) }}</span>
     </div>
     <button class="btn btn-secondary btn-lg w-full font-extrabold" aria-keyshortcuts="Control+Enter" :disabled="!items.length || busy" @click="$emit('checkout')">
-      Selesai <kbd class="kbd kbd-sm hidden border-white/40 bg-white/15 lg:inline-flex" aria-hidden="true">Ctrl Enter</kbd>
+      Selesai
     </button>
   </div>
 </template>

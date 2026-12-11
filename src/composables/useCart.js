@@ -24,14 +24,14 @@ const clear = () => {
   items.value = []
 }
 
-async function checkout() {
+async function checkout(payment) {
   if (busy.value || !items.value.length) return null
   busy.value = true
   // Dikosongkan dulu supaya ketukan berikutnya masuk transaksi baru.
   const sold = items.value
   items.value = []
   try {
-    return await addSale(sold)
+    return await addSale(sold, payment)
   } catch (error) {
     for (const i of sold) add({ id: i.product_id, name: i.name, price: i.price }, i.qty)
     throw error

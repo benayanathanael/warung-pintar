@@ -3,7 +3,7 @@ import { driver } from 'driver.js'
 import 'driver.js/dist/driver.css'
 
 const LANGKAH = [
-  { path: '/', element: '[data-tour="produk"]', title: 'Kasir', description: 'Ketuk barang untuk menambah ke keranjang, lalu tekan Selesai.' },
+  { path: '/', element: '[data-tour="produk"]', title: 'Kasir', description: 'Ketuk barang untuk menambah ke keranjang, tekan Selesai, lalu pilih tunai atau QRIS.' },
   { path: '/stok', element: '[data-tour="saran"]', title: 'Saran belanja', description: 'Tiap barang punya label warna dan saran berapa yang perlu dibeli.' },
   { path: '/stok', element: '[data-tour="belanja"]', title: 'Daftar Belanja', description: 'Semua saran jadi satu daftar, tinggal kirim ke WhatsApp.' },
   { path: '/dasbor', element: '[data-tour="omzet"]', title: 'Dasbor', description: 'Omzet hari ini dan barang yang paling laku.' },

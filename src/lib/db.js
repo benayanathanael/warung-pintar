@@ -1,5 +1,6 @@
 /** Database di HP (IndexedDB). Satu database per akun, plus satu untuk demo. */
 import Dexie from 'dexie'
+import { CARA_BAYAR } from './format.js'
 
 export let db = null
 
@@ -43,11 +44,12 @@ const MAX_QTY = 1_000_000
 const isPrice = (n) => Number.isInteger(n) && n >= 0 && n <= 1_000_000_000
 const isQty = (n) => Number.isInteger(n) && Math.abs(n) <= MAX_QTY
 
-export async function addSale(items) {
+export async function addSale(items, payment) {
   need(items.length > 0, 'Keranjang masih kosong')
+  need(Object.hasOwn(CARA_BAYAR, payment), 'Pilih cara bayar dulu')
   const clean = items.map(({ product_id, name, price, qty }) => ({ product_id, name, price, qty }))
   need(clean.every((i) => isQty(i.qty) && i.qty > 0 && isPrice(i.price)), 'Jumlah barang tidak valid')
-  const sale = { ...newRow(), items: clean, total: clean.reduce((s, i) => s + i.price * i.qty, 0) }
+  const sale = { ...newRow(), items: clean, total: clean.reduce((s, i) => s + i.price * i.qty, 0), payment }
   await db.sales.add(sale)
   wrote()
   return sale

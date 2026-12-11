@@ -13,17 +13,34 @@ test('checkout ganda hanya 1 transaksi', async () => {
   cart.clear()
   cart.add(product)
   cart.add(product)
-  await Promise.all([cart.checkout(), cart.checkout()])
+  await Promise.all([cart.checkout('tunai'), cart.checkout('tunai')])
   expect(await db.sales.count()).toBe(1)
   expect((await db.sales.toArray())[0]).toMatchObject({ total: 10000, synced: 0 })
   expect(cart.items.value).toEqual([])
+})
+
+test('cara bayar ikut tersimpan', async () => {
+  const cart = useCart()
+  cart.clear()
+  cart.add(product)
+  await cart.checkout('qris')
+  expect((await db.sales.toArray())[0].payment).toBe('qris')
+})
+
+test.each([undefined, 'utang', 'toString'])('cara bayar %s ditolak, keranjang tetap ada', async (payment) => {
+  const cart = useCart()
+  cart.clear()
+  cart.add(product)
+  await expect(cart.checkout(payment)).rejects.toThrow('cara bayar')
+  expect(await db.sales.count()).toBe(0)
+  expect(cart.count.value).toBe(1)
 })
 
 test('barang yang diketuk saat menyimpan tidak hilang', async () => {
   const cart = useCart()
   cart.clear()
   cart.add(product)
-  const saving = cart.checkout()
+  const saving = cart.checkout('tunai')
   cart.add({ id: 'q', name: 'Mie', price: 3500 })
   await saving
   expect(cart.items.value.map((i) => i.name)).toEqual(['Mie'])
@@ -39,7 +56,7 @@ test('data antar-toko terpisah', async () => {
 })
 
 test.each([0, -1, 1.5, NaN, ''])('qty %s ditolak', async (qty) => {
-  await expect(addSale([{ product_id: 'p', name: 'Roti', price: 5000, qty }])).rejects.toThrow()
+  await expect(addSale([{ product_id: 'p', name: 'Roti', price: 5000, qty }], 'tunai')).rejects.toThrow()
   await expect(addMove('p', qty, 'masuk')).rejects.toThrow()
   expect(await db.sales.count()).toBe(0)
   expect(await db.stock_moves.count()).toBe(0)
@@ -75,7 +92,7 @@ test('saveProduct dengan stok awal membuat move awal; ubah harga tidak menambah'
 
 test('angka yang ditolak server juga ditolak di HP', async () => {
   await expect(addMove('p', 3_000_000_000, 'masuk')).rejects.toThrow()
-  await expect(addSale([{ product_id: 'p', name: 'Roti', price: 5000, qty: 1_000_001 }])).rejects.toThrow()
+  await expect(addSale([{ product_id: 'p', name: 'Roti', price: 5000, qty: 1_000_001 }], 'tunai')).rejects.toThrow()
   await expect(saveProduct({ name: 'Roti', price: 1_000_000_001 })).rejects.toThrow()
   await expect(saveProduct({ name: 'x'.repeat(81), price: 1 })).rejects.toThrow()
   await expect(saveProduct({ name: 'Roti', price: 1 }, 1_000_001)).rejects.toThrow()

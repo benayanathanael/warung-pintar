@@ -2,9 +2,9 @@
 // Struk keluar dari bawah layar, lalu sobek dan jatuh. Hiasan saja: pesan resminya tetap toast.
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { gsap } from '../motion/index.js'
-import { rupiah } from '../lib/format.js'
+import { CARA_BAYAR, rupiah } from '../lib/format.js'
 
-defineProps({ items: { type: Array, required: true }, total: { type: Number, required: true } })
+defineProps({ items: { type: Array, required: true }, total: { type: Number, required: true }, payment: { type: String, required: true } })
 const emit = defineEmits(['done'])
 const el = ref(null)
 let tl
@@ -24,7 +24,7 @@ onBeforeUnmount(() => tl?.kill())
     <div class="pointer-events-none fixed inset-x-0 bottom-32 z-50 flex justify-center overflow-visible lg:right-6 lg:bottom-0 lg:left-auto" aria-hidden="true">
       <div class="drop-shadow-xl">
         <div ref="el" class="struk">
-          <p class="text-center font-extrabold">Lunas</p>
+          <p class="text-center font-extrabold">Lunas · {{ CARA_BAYAR[payment] }}</p>
           <ul class="my-3 border-y border-dashed border-[var(--c-line)] py-3 text-sm">
             <li v-for="i in items.slice(0, 5)" :key="i.product_id" class="flex justify-between gap-3">
               <span class="truncate">{{ i.qty }} × {{ i.name }}</span><span>{{ rupiah(i.qty * i.price) }}</span>
