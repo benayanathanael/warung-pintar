@@ -19,8 +19,8 @@ export default defineConfig({
         short_name: 'Warung Pintar',
         description: 'Kasir web dan saran belanja stok untuk warung.',
         lang: 'id',
-        theme_color: '#c2410c',
-        background_color: '#ffffff',
+        theme_color: '#1c3b2d',
+        background_color: '#eee5d2',
         display: 'standalone',
         start_url: '/',
         icons: [

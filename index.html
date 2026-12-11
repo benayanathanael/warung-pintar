@@ -7,7 +7,7 @@
     </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#C2410C" />
+    <meta name="theme-color" content="#1C3B2D" />
     <meta name="description" content="Kasir web dan saran belanja stok untuk warung, tetap jalan tanpa internet." />
     <link rel="icon" href="/icons/icon.svg" />
     <meta property="og:title" content="Warung Pintar" />
@@ -25,7 +25,7 @@
          Vue menggantinya saat siap. Teksnya dijaga sama dengan Masuk.vue oleh tests/shell.test.js. -->
     <div id="app">
       <div id="shell" class="bg-[var(--c-paper)] text-[var(--c-ink)]">
-        <header class="relative grid min-h-svh grid-rows-[auto_1fr_auto] overflow-clip bg-[var(--c-field)] px-[var(--gutter)] pb-[var(--gutter)] text-white">
+        <header class="relative grid min-h-svh grid-rows-[auto_1fr_auto] overflow-clip bg-[var(--c-field)] px-[var(--gutter)] pb-[var(--gutter)] text-[var(--c-paper)]">
           <nav class="relative z-10 flex items-center justify-between gap-4 py-4" aria-label="Utama">
             <a href="/masuk" class="group flex items-center gap-2 py-1 font-extrabold whitespace-nowrap">
               <img src="/icons/icon.svg" alt="" width="36" height="36" class="size-9 origin-top rounded-lg ring-2 ring-white/40" /> Warung Pintar
@@ -35,9 +35,9 @@
           <div class="relative z-[2] grid gap-6 lg:grid-cols-12 lg:items-end">
             <div class="lg:col-span-7">
               <h1 class="display text-[length:var(--t-xl)] lg:-ml-[0.05em]">Tahu barang habis sebelum habis.</h1>
-              <p class="mt-5 max-w-2xl text-lg text-white">Kasir web untuk warung. Tiap jualan tercatat, lalu Warung Pintar memberi tahu barang apa yang perlu dibeli, berapa banyak, dan kapan.</p>
+              <p class="mt-5 max-w-2xl text-lg">Kasir web untuk warung. Tiap jualan tercatat, lalu Warung Pintar memberi tahu barang apa yang perlu dibeli, berapa banyak, dan kapan.</p>
             </div>
-            <p class="min-h-[8.5rem] text-sm text-white lg:col-span-5 lg:text-right">Membuka warung…</p>
+            <p class="min-h-[8.5rem] text-sm lg:col-span-5 lg:text-right">Membuka warung…</p>
           </div>
         </header>
         <main class="px-[var(--gutter)] py-10">
