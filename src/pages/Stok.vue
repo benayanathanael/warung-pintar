@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { PackagePlus, Pencil, ShoppingCart, Target } from '@lucide/vue'
 import ProductImage from '../components/ProductImage.vue'
+import Renteng from '../components/Renteng.vue'
 import RentengMeter from '../components/RentengMeter.vue'
 import ShoppingSheet from '../components/ShoppingSheet.vue'
 import StockDialog from '../components/StockDialog.vue'
@@ -9,6 +10,7 @@ import { useAuth } from '../composables/useAuth.js'
 import { useStockRows } from '../composables/useStockRows.js'
 import { overallAccuracy } from '../lib/forecast.js'
 import { shoppingList } from '../lib/shopping.js'
+import { reduced, swing } from '../motion/index.js'
 
 const rows = useStockRows()
 const { user } = useAuth()
@@ -31,12 +33,40 @@ function habis({ stock, f }) {
   return f.daysLeft < 1 ? 'Habis hari ini' : `Habis ±${Math.round(f.daysLeft)} hari lagi`
 }
 
+// rak (laptop): satu renteng per barang, satu sachet = satu hari stok, paling banyak 4
+const FOIL = { merah: ['#b91c1c', '#fff'], kuning: ['#facc15', '#1f1a17'], hijau: ['#166534', '#fff'] }
+const rak = computed(() =>
+  rows.value.map((r) => {
+    const [foil, ink] = FOIL[r.f.label]
+    const hari = r.stock <= 0 ? 0 : Math.max(1, Math.min(4, Math.ceil(r.f.daysLeft ?? 4)))
+    return { r, hari, item: { img: r.product.photo, key: r.product.emoji, short: r.product.name.split(' ')[0], foil, ink, price: `Sisa ${r.stock}` } }
+  }),
+)
+function keKartu(id) {
+  const el = document.getElementById(`barang-${id}`)
+  el?.scrollIntoView({ block: 'center', behavior: reduced() ? 'auto' : 'smooth' })
+  swing(el)
+}
+
 const meleset = ({ bt }) =>
   bt.actual > 0 ? `Meleset rata-rata ±${(bt.absError / bt.days).toLocaleString('id-ID', { maximumFractionDigits: 1 })}/hari` : null
 </script>
 
 <template>
   <div class="flex flex-col gap-4">
+    <section v-if="rows.length" class="relative -mx-6 hidden h-[22.5rem] overflow-x-auto overflow-y-hidden px-6 lg:block" aria-label="Rak: sisa hari tiap barang">
+      <span class="absolute top-2 left-0 h-[3px] w-full bg-[#3b2416]/60" aria-hidden="true" />
+      <p class="display pointer-events-none absolute bottom-6 left-6 max-w-[30rem] text-3xl">Satu sachet, satu hari stok.<br />Yang pendek, belanja dulu.</p>
+      <ul class="flex min-w-max justify-between gap-3 pt-2">
+        <li v-for="({ r, hari, item }, i) in rak" :key="r.product.id">
+          <button class="flex h-[21rem] cursor-pointer items-start" @click="keKartu(r.product.id)">
+            <span class="sr-only">{{ r.product.name }}, {{ LABEL[r.f.label].teks }}, {{ habis(r) ?? 'belum ada penjualan' }}. Lihat saran</span>
+            <Renteng :key="hari" :item="item" :count="hari" size="md" :phase="i * 1.3" aria-hidden="true" />
+          </button>
+        </li>
+      </ul>
+    </section>
+
     <div class="grid grid-cols-3 gap-3 xl:grid-cols-4">
       <div v-for="(l, key) in LABEL" :key="key" class="panel border-b-4 p-3" :class="l.garis">
         <p class="text-3xl font-extrabold" :class="l.angka">{{ jumlah[key] }}</p>
@@ -64,6 +94,7 @@ const meleset = ({ bt }) =>
       <li
         v-for="(r, i) in rows"
         :key="r.product.id"
+        :id="`barang-${r.product.id}`"
         :data-tour="i === 0 ? 'saran' : null"
         class="panel flex flex-col gap-3 border-t-4 p-4"
         :class="LABEL[r.f.label].garis"
