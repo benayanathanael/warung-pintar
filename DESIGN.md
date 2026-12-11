@@ -88,7 +88,7 @@ Di laptop (tujuan utama lomba, kategori web):
 
 - Menu samping adalah satu renteng: yang aktif kuning, semuanya berayun tiap pindah halaman.
 - Kasir: barang digantung di tali, keranjang adalah struk yang keluar dari printer. Pintasan: `/`
-  mencari, Enter menambah hasil teratas, Ctrl+Enter menyelesaikan.
+  mencari, Enter menambah hasil teratas, Ctrl+Enter membuka pilihan bayar.
 - Stok: rak renteng di atas, panjangnya = sisa hari (paling banyak 4), klik untuk ke sarannya.
 - Dasbor: kartu angka digantung, barang terlaris jadi renteng sepanjang jumlah lakunya.
 
